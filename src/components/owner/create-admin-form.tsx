@@ -42,7 +42,11 @@ export function CreateAdminForm() {
   const failure = state?.formError && !pending ? state.formError : null;
   const field = failure ? fieldOf[failure] : undefined;
   const error = failure ? t(`errors.${adminRefusal(failure)}`) : null;
-  const errorAt = (id: string) => (field === id ? (error ?? undefined) : undefined);
+  const refused = failure ? (state?.invalid ?? [failure]) : [];
+  const errorAt = (id: string) => {
+    const key = refused.find((candidate) => fieldOf[candidate] === id);
+    return key ? t(`errors.${adminRefusal(key)}`) : undefined;
+  };
 
   useEffect(() => {
     if (state?.ok) form.current?.reset();
