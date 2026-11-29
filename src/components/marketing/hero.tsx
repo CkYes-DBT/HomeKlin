@@ -2,10 +2,10 @@ import { ArrowDown, Sparkle } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
-import { AccountSlot } from "@/components/auth/account-slot";
 import { ButtonLink } from "@/components/ui/button-link";
 import { HeroJobCard } from "./hero-job-card";
 import { landingContainer } from "./landing-layout";
+import { PhoneSignIn } from "./phone-sign-in";
 
 // Pexels photo, credited in markdown/image-sources.md. The alt text is Hero.photoAlt.
 const photo = {
@@ -25,8 +25,8 @@ const photo = {
 // Phones and tablets read the text and see the button first, then the photo, then the card.
 // Only the text rises in (reading order); the photo is preloaded and never animated.
 // "Pesan sekarang" opens the booking flow at its first step, the service and the time (/services).
-// On phones the header's one row has no room for "Masuk", so a visitor finds it here beside the buttons
-// (QA 2026-11-29, TAM_023); it reads the session, so it streams in behind <Suspense>.
+// On phones the header's one row has no room for "Masuk", so a visitor finds it on its own line under
+// the buttons (./phone-sign-in.tsx); it reads the session, so it streams in behind <Suspense>.
 export function Hero() {
   const t = useTranslations("Hero");
   return (
@@ -60,9 +60,9 @@ export function Hero() {
             </span>
             {t("prices")}
           </a>
-          <div className="flex sm:hidden">
+          <div className="w-full sm:hidden">
             <Suspense fallback={null}>
-              <AccountSlot palette="forest" signedIn="hidden" />
+              <PhoneSignIn />
             </Suspense>
           </div>
         </div>
