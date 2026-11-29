@@ -18,6 +18,12 @@ function localeOf(pathname: string) {
 }
 
 export default async function proxy(request: NextRequest) {
+  // An address with an encoded NUL has no page; without this it opened the landing page (QA 2026-11-29,
+  // TAM_017).
+  if (request.nextUrl.pathname.includes("%00")) {
+    return NextResponse.rewrite(new URL(`/${routing.defaultLocale}/halaman-tidak-ada`, request.url));
+  }
+
   // 1. Session first. A refreshed token is written into this request's cookies, so it must happen
   //    before the language routing copies the request headers for the page (src/lib/supabase/proxy-session.ts).
   const session = await refreshSession(request);
