@@ -11,6 +11,7 @@ import { flowCard, flowCardTitle, flowNote, flowNoteIcon, flowPageTitle, flowTex
 import { HelpCard } from "./order-details";
 import { recordingWords, RecordingLine } from "./order-list";
 import { orderStage } from "./order-stage";
+import { RememberHistory } from "./history-memory";
 import { OrderStatusPill } from "./order-status";
 import {
   filterHistory,
@@ -116,6 +117,7 @@ export async function OrdersHistory({ orders, serviceName, now, filter, month }:
               <Stat term={t("stats.paid")} value={formatRupiah(summary.paidIdr, locale)} wide />
             </dl>
 
+            <RememberHistory href={historyHref(filter, group?.month)} />
             <nav aria-label={t("filterLabel")} className="-mx-1 flex flex-wrap gap-2 px-1">
               {(["all", "done", "notDone"] as const).map((option) => {
                 const active = option === filter;

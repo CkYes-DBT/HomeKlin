@@ -13,6 +13,7 @@ import { liveInProgress } from "./live-status";
 import { OrderHero } from "./order-hero";
 import { OrderLive } from "./order-live";
 import { OrderRecording } from "./order-recording";
+import { BackToHistoryLink } from "./history-memory";
 import { orderStage } from "./order-stage";
 import { getOrderWords, OrderStatusPill } from "./order-status";
 import { OrderTimelineCard } from "./order-timeline-card";
@@ -200,13 +201,19 @@ export async function HelpCard() {
 /** Back to where the order is listed: /home for one still to come, the history (/orders) otherwise. */
 export async function BackToList({ toHome = false }: { toHome?: boolean }) {
   const t = await getTranslations("OrdersPage");
-  return (
-    <Link
-      href={toHome ? "/home" : "/orders"}
-      className="inline-flex min-h-touch w-fit items-center gap-2 rounded-sm text-sm font-semibold text-primary underline-offset-4 transition-colors duration-150 ease-out-quart hover:underline active:text-band"
-    >
+  const className =
+    "inline-flex min-h-touch w-fit items-center gap-2 rounded-sm text-sm font-semibold text-primary underline-offset-4 transition-colors duration-150 ease-out-quart hover:underline active:text-band";
+  const label = (
+    <>
       <ArrowLeft className="size-4.5 shrink-0" aria-hidden="true" />
       {t(toHome ? "backToHome" : "backToList")}
+    </>
+  );
+  return toHome ? (
+    <Link href="/home" className={className}>
+      {label}
     </Link>
+  ) : (
+    <BackToHistoryLink className={className}>{label}</BackToHistoryLink>
   );
 }
