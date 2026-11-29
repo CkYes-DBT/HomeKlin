@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { adminClient } from "../tests/integration/test-project";
 import { createJobWorld, jakartaClock, sessionOf, type JobWorld } from "./job-test-data";
 import { signedInAs } from "./setup/auth-state";
+import { rowAcrossPages } from "./paged-list";
 
 // T18 on a desk: the agency sees where each job stands (on /agency/orders, since D2 the open jobs, and
 // /agency/past, the finished ones; each job's own page has the times): no cleaner yet, a cleaner
@@ -112,9 +113,8 @@ test.describe("admin", () => {
   // meets a job once it is live (live monitoring, e2e/admin-console.desktop.spec.ts) and once it is
   // finished, on the recordings page: still read-only, still with the agency and the cleaner.
   test("sees a finished job with the agency, the cleaner and the finish time, read-only", async ({ page }) => {
-    await page.goto("/admin/recordings");
+    await rowAcrossPages(page, "/admin/recordings", "Pekerjaan selesai", jobs.finished);
     const table = page.getByRole("table", { name: "Pekerjaan selesai" });
-    await expect(table).toBeVisible();
     const row = (key: string) => table.locator(`tr[data-job="${jobs[key]}"]`);
     await expect(row("finished")).toContainText(agencyName);
     await expect(row("finished")).toContainText("Uji Petugas Meja");

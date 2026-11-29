@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { adminClient, testProject } from "../tests/integration/test-project";
 import { createConsoleWorld, type ConsoleWorld } from "./admin-console-test-data";
 import { signedInAs } from "./setup/auth-state";
+import { rowAcrossPages } from "./paged-list";
 
 // T25-T26 on a desk (the T24 dashboard was retired in R2b: /admin now leads to live monitoring): the
 // live monitor shows every live feed at once, each with its video, cleaner, agency, service, area, status
@@ -84,19 +85,18 @@ test.describe("admin", () => {
   });
 
   test("the recordings page lists past jobs, plays one still within its 7 days and refuses a deleted one", async ({ page }) => {
-    await page.goto("/admin/recordings");
-    const table = page.getByRole("table", { name: "Pekerjaan selesai" });
-    const available = table.locator(`tr[data-job="${data.recorded.available.orderId}"]`);
-    const expired = table.locator(`tr[data-job="${data.recorded.expired.orderId}"]`);
+    const find = (orderId: string) => rowAcrossPages(page, "/admin/recordings", "Pekerjaan selesai", orderId);
+    const expired = await find(data.recorded.expired.orderId);
+    await expect(expired).toContainText("Sudah dihapus");
+    await expect(expired.getByRole("link")).toHaveCount(0);
+    const available = await find(data.recorded.available.orderId);
     await expect(available).toContainText(/Tersedia sampai \S+, \d{1,2} \S+, \d{2}\.\d{2} WIB/);
     await expect(available).toContainText(data.agencyName);
     await expect(available).toContainText(data.cleaners.recorded);
-    await expect(expired).toContainText("Sudah dihapus");
-    await expect(expired.getByRole("link")).toHaveCount(0);
     await expect(page.locator("video")).toHaveCount(0);
 
     await available.getByRole("link", { name: /Putar/ }).click();
-    await expect(page).toHaveURL(`/admin/recordings?recording=${data.recorded.available.recordingId}`);
+    await expect(page).toHaveURL(new RegExp(`/admin/recordings\\?(page=\\d+&)?recording=${data.recorded.available.recordingId}$`));
     const player = page.getByRole("region", { name: "Rekaman pekerjaan" });
     const video = player.locator("video");
     await expect(video).toHaveCount(1);
@@ -121,9 +121,10 @@ test.describe("admin", () => {
     await expect(feed).toContainText("Regular Cleaning, East Jakarta");
     await expect(feed.getByRole("status")).toContainText("In progress");
 
-    await page.goto(`/en/admin/recordings?recording=${data.recorded.available.recordingId}`);
+    const english = `/en/admin/recordings?recording=${data.recorded.available.recordingId}`;
+    const deleted = await rowAcrossPages(page, english, "Finished jobs", data.recorded.expired.orderId);
+    await expect(deleted).toContainText("Deleted");
     await expect(page.getByRole("region", { name: "Job recording" }).locator("video")).toHaveCount(1);
-    await expect(page.getByRole("table", { name: "Finished jobs" }).locator(`tr[data-job="${data.recorded.expired.orderId}"]`)).toContainText("Deleted");
   });
 });
 
