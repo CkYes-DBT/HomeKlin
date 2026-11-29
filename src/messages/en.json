@@ -10,6 +10,12 @@
   "SkipLink": {
     "label": "Skip to main content"
   },
+  "ErrorPage": {
+    "title": "This page cannot be shown yet",
+    "body": "Check your internet connection, then try again. Anything not sent yet has to be sent again.",
+    "retry": "Try again",
+    "home": "Go to the home page"
+  },
   "NotFound": {
     "title": "Page not found",
     "body": "This address does not exist on HomeKlin. Check the link, or start again from the home page.",

@@ -10,6 +10,12 @@
   "SkipLink": {
     "label": "Langsung ke konten utama"
   },
+  "ErrorPage": {
+    "title": "Halaman belum bisa ditampilkan",
+    "body": "Periksa koneksi internet Anda, lalu coba lagi. Yang belum terkirim perlu dikirim ulang.",
+    "retry": "Coba lagi",
+    "home": "Ke halaman utama"
+  },
   "NotFound": {
     "title": "Halaman tidak ditemukan",
     "body": "Alamat ini tidak ada di HomeKlin. Periksa kembali tautannya, atau mulai lagi dari halaman utama.",
