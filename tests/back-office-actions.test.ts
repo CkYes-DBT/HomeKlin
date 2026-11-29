@@ -161,6 +161,7 @@ describe("saveAgencyServices (B12)", () => {
 
 describe("createAdmin and removeAdmin", () => {
   it("names every wrong field of the new admin form at once", async () => {
+    user = { role: "owner" };
     expect(await createAdmin(null, form({ fullName: "A", email: "bukan-email", password: "pendek" }))).toEqual({
       formError: "nameInvalid",
       invalid: ["nameInvalid", "emailInvalid", "passwordInvalid"],
