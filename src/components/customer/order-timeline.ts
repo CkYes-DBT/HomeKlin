@@ -1,10 +1,13 @@
 import type { CustomerOrder } from "@/lib/booking/orders";
+import { orderStage } from "./order-stage";
 
 // The order page's "Status pekerjaan" (D5, mock Customer-Orders), as pure rules: the steps from the
 // order to the finished job, each done, happening now (current) or still to come, with the time it
 // happened where the order knows it (created, assigned B3, checked in, completed). A paid order has no
 // stored payment time, so "Dibayar" carries none. The last step of an unfinished job carries the
-// window's end as an estimate ("Perkiraan 11.00"). A failed or cancelled order has nothing to follow.
+// window's end as an estimate ("Perkiraan 11.00"). A failed or cancelled order has nothing to follow,
+// and nor does a paid one whose window ended with no check-in (QA 2026-11-29, CUS_031): given the
+// page's clock, the steps follow the same stage as the order list (./order-stage.ts).
 
 export type TimelineKey = "ordered" | "paid" | "assigned" | "checkedIn" | "inProgress" | "completed";
 export type TimelineState = "done" | "current" | "upcoming";
@@ -15,8 +18,10 @@ type TimelineOrder = Pick<
   "status" | "createdAt" | "endsAt" | "cleanerName" | "assignedAt" | "checkedInAt" | "completedAt"
 >;
 
-export function orderTimeline(order: TimelineOrder): TimelineStep[] {
+export function orderTimeline(order: TimelineOrder, now?: Date): TimelineStep[] {
   if (order.status === "failed" || order.status === "cancelled") return [];
+  const stage = now ? orderStage(order, now) : null;
+  if (stage === "missed") return [];
   const paid = order.status === "paid";
   const assigned = order.cleanerName !== null || order.assignedAt !== null;
   const checkedIn = order.checkedInAt !== null;

@@ -15,9 +15,9 @@ type TimelineOrder = Parameters<typeof orderTimeline>[0];
 export async function OrderTimelineCard({ order }: { order: TimelineOrder & Pick<CustomerOrder, "startsAt"> }) {
   const locale = await getLocale();
   const [t, labels] = await Promise.all([getTranslations("OrderTimeline"), getSlotLabels(locale)]);
-  const steps = orderTimeline(order);
-  if (steps.length === 0) return null;
   const now = new Date();
+  const steps = orderTimeline(order, now);
+  if (steps.length === 0) return null;
   const when = (iso: string) => t("when", { day: labels.day(jakartaDayOf(iso, now)), time: labels.time(iso) });
 
   return (

@@ -13,6 +13,7 @@ import { liveInProgress } from "./live-status";
 import { OrderHero } from "./order-hero";
 import { OrderLive } from "./order-live";
 import { OrderRecording } from "./order-recording";
+import { orderStage } from "./order-stage";
 import { getOrderWords, OrderStatusPill } from "./order-status";
 import { OrderTimelineCard } from "./order-timeline-card";
 import { paymentMethodKey } from "./payment-method";
@@ -41,18 +42,22 @@ type OrderDetailsProps = {
 // as HomeKlin only: the order as the customer reads it never carries the agency (listMyOrders).
 export async function OrderDetails({ order, serviceName, duration, areaName, now, fromHome = false }: OrderDetailsProps) {
   const locale = await getLocale();
-  const [t, tMethod, tPayment, tReplay, words] = await Promise.all([
+  const [t, tMethod, tPayment, tReplay, tStage, words] = await Promise.all([
     getTranslations("OrderConfirmation"),
     getTranslations("PaymentMethod"),
     getTranslations("Payment"),
     getTranslations("Replay"),
+    getTranslations("OrderStage"),
     getOrderWords(locale),
   ]);
   const paid = order.status === "paid";
   const awaitingPayment = order.status === "pending_payment";
   const recording = recordingState(order, now.getTime());
   const live = liveInProgress(order, now);
-  const lead = order.completedAt ? t("detailsLeadCompleted") : t(`detailsLead.${order.status}`);
+  // A paid order that will not happen any more says so here too, as its card on the list does (CUS_031).
+  const stage = orderStage(order, now);
+  const pill = stage === "missed" ? { status: stage, label: tStage(stage) } : { status: order.status, label: words.status(order.status) };
+  const lead = order.completedAt ? t("detailsLeadCompleted") : stage === "missed" ? t("detailsLeadMissed") : t(`detailsLead.${order.status}`);
   const method = paymentMethodKey(order.paymentMethod);
   const service = words.service(serviceName);
   const price = formatRupiah(order.priceIdr, locale);
@@ -104,7 +109,7 @@ export async function OrderDetails({ order, serviceName, duration, areaName, now
                 </DetailsHeading>
                 <p className="text-sm text-ink-muted">{lead}</p>
               </div>
-              <OrderStatusPill status={order.status} label={words.status(order.status)} />
+              <OrderStatusPill {...pill} />
             </div>
             <dl className="mt-4 flex flex-col border-t border-border">
               {facts.map((fact) => (

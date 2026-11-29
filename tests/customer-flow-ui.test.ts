@@ -133,6 +133,13 @@ describe("orderTimeline", () => {
     expect(step).toMatchObject({ state: "done", at: null });
   });
 
+  it("a job nobody checked in to, past its window, has no steps to wait for (as the list says it)", () => {
+    const after = new Date(Date.parse(base.endsAt) + 60_000);
+    expect(orderTimeline(base, after)).toEqual([]);
+    expect(orderTimeline({ ...base, cleanerName: "Wulan Anggraeni" }, after)).toEqual([]);
+    expect(orderTimeline(base, new Date(Date.parse(base.endsAt) - 60_000))).toHaveLength(6);
+  });
+
   it("a failed or cancelled order has no steps to follow", () => {
     expect(orderTimeline({ ...base, status: "failed" })).toEqual([]);
     expect(orderTimeline({ ...base, status: "cancelled" })).toEqual([]);

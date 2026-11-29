@@ -7,11 +7,15 @@ import { formatJakartaTime } from "@/lib/catalog/slots-days";
 import { flowAccentButton } from "./flow-styles";
 import { initialsOf } from "./job-progress";
 import { liveInProgress } from "./live-status";
+import { orderStage } from "./order-stage";
 
 type OrderHeroProps = {
   /** The page's clock: a job hours past its window without a check-out is no longer live. */
   now: Date;
-  order: Pick<CustomerOrder, "id" | "orderCode" | "status" | "cleanerName" | "cleanerPhotoUrl" | "checkedInAt" | "completedAt">;
+  order: Pick<
+    CustomerOrder,
+    "id" | "orderCode" | "status" | "cleanerName" | "cleanerPhotoUrl" | "assignedAt" | "checkedInAt" | "completedAt" | "endsAt"
+  >;
   /** "Pembersihan Rutin" (or the fallback when the service left the catalog). */
   serviceName: string;
   /** "Kamis, 5 November, 09.00-11.00 WIB". */
@@ -32,7 +36,10 @@ export async function OrderHero({ order, serviceName, arrival, watchHref, now }:
   const [locale, t] = await Promise.all([getLocale(), getTranslations("OrderHero")]);
   const live = liveInProgress(order, now);
   const time = (iso: string) => formatJakartaTime(iso, locale);
-  const headline = order.completedAt
+  const missed = orderStage(order, now) === "missed";
+  const headline = missed
+    ? t("headlineMissed")
+    : order.completedAt
     ? t("headlineDone", { time: time(order.completedAt) })
     : order.checkedInAt
       ? t("headlineCheckedIn", { time: time(order.checkedInAt) })
@@ -51,8 +58,8 @@ export async function OrderHero({ order, serviceName, arrival, watchHref, now }:
         <div className="flex items-center gap-4">
           <Avatar name={order.cleanerName} photoUrl={order.cleanerPhotoUrl} alt={order.cleanerName ? t("photoAlt", { name: order.cleanerName }) : ""} />
           <p className="flex min-w-0 flex-col">
-            <span className="font-display text-title font-semibold">{order.cleanerName ?? t("unassignedName")}</span>
-            <span className="text-sm text-on-band-muted">{order.cleanerName ? t("role") : t("unassignedBody")}</span>
+            <span className="font-display text-title font-semibold">{order.cleanerName ?? t(missed ? "missedName" : "unassignedName")}</span>
+            <span className="text-sm text-on-band-muted">{order.cleanerName ? t("role") : t(missed ? "missedBody" : "unassignedBody")}</span>
           </p>
         </div>
         {order.checkedInAt ? (
