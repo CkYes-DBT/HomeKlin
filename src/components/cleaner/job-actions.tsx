@@ -41,7 +41,7 @@ export function JobActions({ job, times, renderedAt, stream }: JobActionsProps) 
   const now = useNow(renderedAt);
   const state = checkInState(job, new Date(now));
 
-  // After a check-in here, the Check-in button is gone: the focus goes to Check-out.
+  // After a check-in sent from here, the Check-in button is gone: the focus goes to Check-out.
   const [checkedInHere, setCheckedInHere] = useState(false);
   const checkOutRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -59,7 +59,7 @@ export function JobActions({ job, times, renderedAt, stream }: JobActionsProps) 
         </div>
         {state === "open" ? (
           <div className="flex flex-col gap-3">
-            <CheckInButton orderId={job.id} onCheckedIn={() => setCheckedInHere(true)} />
+            <CheckInButton orderId={job.id} onSend={() => setCheckedInHere(true)} />
             {/* The next step in one quiet line, not a full-size disabled button (2026-11-20, UX audit item 11). */}
             <p className="text-center text-sm text-ink-muted">{t("checkOutLocked")}</p>
           </div>
