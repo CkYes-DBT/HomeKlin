@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 
 type Namespace = keyof Messages;
 
-/** Used by a client component on every page: the language switch, and the error page (app/[locale]/error.tsx). */
-const everyPage = ["LanguageSwitch", "ErrorPage"] as const satisfies readonly Namespace[];
+/** Used by a client component on every page: the language switch, the error page and the offline notice. */
+const everyPage = ["LanguageSwitch", "ErrorPage", "Offline"] as const satisfies readonly Namespace[];
 
 type ClientMessagesProps = {
   /** The namespaces the client components below use, on top of every page's. */

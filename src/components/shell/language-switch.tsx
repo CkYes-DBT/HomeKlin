@@ -71,7 +71,8 @@ export function LanguageSwitch({
   function withQuery(locale: Locale) {
     return (event: MouseEvent<HTMLAnchorElement>) => {
       const search = window.location.search;
-      if (!search) return;
+      // Already stopped, as offline (./offline-guard.tsx): stay.
+      if (!search || event.defaultPrevented) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
       router.push({ pathname, query: Object.fromEntries(new URLSearchParams(search)) }, { locale });

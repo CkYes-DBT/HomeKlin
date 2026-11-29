@@ -22,6 +22,9 @@
     "next": "Next",
     "page": "Page {page, number} of {pages, number}"
   },
+  "Offline": {
+    "stay": "There is no internet connection. You stay on this page; try again once you are connected."
+  },
   "NotFound": {
     "title": "Page not found",
     "body": "This address does not exist on HomeKlin. Check the link, or start again from the home page.",
