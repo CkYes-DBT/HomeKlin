@@ -10,6 +10,7 @@ import { RoleGate } from "@/components/auth/role-gate";
 import { adminRecordingState, parseRecordingParam, pastJobs } from "@/components/back-office/admin-console";
 import { getAdminJobs } from "@/components/back-office/admin-data";
 import { AdminRecordingPlayer } from "@/components/back-office/admin-recording-player";
+import { Pagination } from "@/components/back-office/pagination";
 import { RecordingsTable, type RecordingRow } from "@/components/back-office/recordings-table";
 import { jakartaDayOf } from "@/components/customer/booking-query";
 import { getSlotLabels, type SlotLabels } from "@/components/customer/slot-labels";
@@ -22,6 +23,7 @@ import { JobsError, type AdminJob } from "@/lib/jobs/jobs";
 import { recordingLink, RecordingLinkError, type RecordingLink } from "@/lib/recordings/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { pageQuery, paginate, parsePage } from "@/lib/paging";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("AdminRecordingsPage");
@@ -31,7 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
 type SearchParams = PageProps<"/[locale]/admin/recordings">["searchParams"];
 
 // Admins only (T5). Recording replay (T26): the jobs finished in the last 30 days with their
-// recording's state (available until when, deleted after its 7 days, none). "Putar" opens
+// recording's state (available until when, deleted after its 7 days, none), a page at a time (?page=).
+// "Putar" opens
 // ?recording=<id>, which plays it above the list. The link to the private file is made here on the
 // server: admin's own session asks the database first (recordingLink, src/lib/recordings/link.ts),
 // and an expired or deleted recording gets the deleted message and no player. The title is
@@ -75,13 +78,14 @@ async function RecordingsContent({ searchParams }: { searchParams: SearchParams 
     areaName: areas.find((area) => area.id === job.areaId)?.name[locale],
     state: adminRecordingState(job, now),
   }));
+  const list = paginate(rows, parsePage(params.page));
   // Looked up in every paid job, not only the listed ones, so an old link still says what happened.
   const chosen = selected ? jobs.find((job) => job.recordingId === selected) : undefined;
   const chosenRow = chosen ? { ...chosen, serviceName: services.find((s) => s.id === chosen.serviceId)?.name[locale] } : undefined;
 
   return (
     <>
-      {selected ? <PlayerPanel recordingId={selected} job={chosenRow} labels={labels} now={now} /> : null}
+      {selected ? <PlayerPanel recordingId={selected} job={chosenRow} page={list.page} labels={labels} now={now} /> : null}
       {rows.length === 0 ? (
         <EmptyState tone="forest" icon={CirclePlay} title={t("emptyTitle")}>
           {t("emptyBody")}
@@ -89,7 +93,14 @@ async function RecordingsContent({ searchParams }: { searchParams: SearchParams 
       ) : (
         <section aria-label={t("tableCaption")} className="flex flex-col gap-3">
           <p className="text-sm text-ink-muted">{t("summary", { count: rows.length })}</p>
-          <RecordingsTable rows={rows} playing={chosen && adminRecordingState(chosen, now) === "available" ? selected : null} labels={labels} now={now} />
+          <RecordingsTable
+            rows={list.rows}
+            playing={chosen && adminRecordingState(chosen, now) === "available" ? selected : null}
+            page={list.page}
+            labels={labels}
+            now={now}
+          />
+          <Pagination pathname="/admin/recordings" page={list.page} pages={list.pages} />
         </section>
       )}
     </>
@@ -100,12 +111,14 @@ type PlayerPanelProps = {
   recordingId: string;
   /** The job the recording belongs to; undefined when no paid job has it (a wrong or removed id). */
   job: (AdminJob & { serviceName: string | undefined }) | undefined;
+  /** The list's page, which closing the player returns to. */
+  page: number;
   labels: SlotLabels;
   now: Date;
 };
 
 // The recording chosen with ?recording=: the player (or why there is none) beside the job's facts.
-async function PlayerPanel({ recordingId, job, labels, now }: PlayerPanelProps) {
+async function PlayerPanel({ recordingId, job, page, labels, now }: PlayerPanelProps) {
   const t = await getTranslations("AdminRecordingsPage");
   const day = (iso: string) => labels.day({ date: jakartaDayOf(iso, now).date, relative: null });
   const state = job ? adminRecordingState(job, now) : null;
@@ -134,7 +147,7 @@ async function PlayerPanel({ recordingId, job, labels, now }: PlayerPanelProps) 
           {t("playerTitle")}
         </h2>
         <Link
-          href="/admin/recordings"
+          href={{ pathname: "/admin/recordings", query: pageQuery(page) }}
           className="-mt-2 -mr-2 inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-ink-muted transition-colors duration-150 ease-out-quart hover:bg-sunken hover:text-ink active:bg-lime-wash"
         >
           <X className="size-4 shrink-0" aria-hidden="true" />

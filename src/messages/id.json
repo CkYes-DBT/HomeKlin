@@ -16,6 +16,12 @@
     "retry": "Coba lagi",
     "home": "Ke halaman utama"
   },
+  "Pagination": {
+    "label": "Halaman daftar",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "page": "Halaman {page, number} dari {pages, number}"
+  },
   "NotFound": {
     "title": "Halaman tidak ditemukan",
     "body": "Alamat ini tidak ada di HomeKlin. Periksa kembali tautannya, atau mulai lagi dari halaman utama.",

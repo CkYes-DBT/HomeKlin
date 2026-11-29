@@ -16,6 +16,12 @@
     "retry": "Try again",
     "home": "Go to the home page"
   },
+  "Pagination": {
+    "label": "List pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page, number} of {pages, number}"
+  },
   "NotFound": {
     "title": "Page not found",
     "body": "This address does not exist on HomeKlin. Check the link, or start again from the home page.",
