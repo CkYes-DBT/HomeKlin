@@ -94,10 +94,13 @@ export async function OrderHero({ order, serviceName, arrival, watchHref, now }:
           <Clock className="mt-1 size-4 shrink-0" aria-hidden="true" />
           <span>{t("orderLine", { code: order.orderCode, service: serviceName, arrival })}</span>
         </p>
-        <p className="mt-3 flex items-start gap-2 text-sm text-on-band-muted">
-          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{t("privacy")}</span>
-        </p>
+        {/* Nobody can watch a job that did not take place. */}
+        {missed ? null : (
+          <p className="mt-3 flex items-start gap-2 text-sm text-on-band-muted">
+            <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{t("privacy")}</span>
+          </p>
+        )}
         {live ? (
           <Link href={watchHref ?? `/orders/live?order=${order.id}`} className={`${flowAccentButton} mt-6`}>
             {t("watch")}

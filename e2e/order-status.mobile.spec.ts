@@ -37,6 +37,7 @@ test("a job that never happened says so on its own page", async ({ page }) => {
   await expect(main.getByText("Tidak terlaksana", { exact: true })).toBeVisible();
   await expect(main).not.toContainText("Menugaskan Petugas");
   await expect(main).not.toContainText("Jadwal ini sudah kami simpan");
+  await expect(main).not.toContainText("dapat menonton");
 });
 
 test("a job never checked out waits to be confirmed on its own page", async ({ page }) => {
