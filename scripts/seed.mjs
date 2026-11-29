@@ -141,6 +141,14 @@ export function planSeed(users, existingUsers) {
  * @param {import("@supabase/supabase-js").SupabaseClient} client a client with the secret key
  * @returns {Promise<import("@supabase/supabase-js").User[]>}
  */
+/**
+ * When a demo order was made: five minutes before the earlier of its payment and its window, so the
+ * pages never show "Dibayar" before "Dipesan", or a booking after the job began (QA 2026-11-29, ADM_064).
+ */
+export function bookedAt(startsAt, paidAt) {
+  return new Date(Math.min(startsAt.getTime(), paidAt.getTime()) - 5 * 60_000).toISOString();
+}
+
 export async function listAllUsers(client) {
   const perPage = 1000;
   const users = [];
@@ -484,6 +492,7 @@ export async function seedCompletedJobs({ client, customerId, jobs, now = new Da
         price_idr: service.price_idr,
         stream_consent: true,
         status: "paid",
+        created_at: bookedAt(startsAt, endsAt),
         payment_result_at: endsAt.toISOString(),
         cleaner_id: job.cleanerId ?? null,
         checked_in_at: job.cleanerId ? startsAt.toISOString() : null,
@@ -554,6 +563,7 @@ export async function seedUpcomingJob({ client, customerId, job, now = new Date(
       price_idr: service.price_idr,
       stream_consent: true,
       status: "paid",
+      created_at: bookedAt(startsAt, now),
       payment_result_at: now.toISOString(),
       cleaner_id: job.cleanerId,
     }),
@@ -605,6 +615,7 @@ export async function seedMonitorJobs({ client, customerId, jobs, now = new Date
         price_idr: service.price_idr,
         stream_consent: true,
         status: "paid",
+        created_at: bookedAt(startsAt, startsAt),
         payment_result_at: startsAt.toISOString(),
         cleaner_id: job.cleanerId,
         checked_in_at: checkedInAt.toISOString(),
@@ -758,6 +769,7 @@ export async function seedPayouts({ client, agencyIds, cleanerIds, customerId, n
             price_idr: service.priceIdr,
             stream_consent: true,
             status: "paid",
+            created_at: bookedAt(startsAt, startsAt),
             payment_result_at: startsAt.toISOString(),
             cleaner_id: cleanerId,
             checked_in_at: startsAt.toISOString(),
