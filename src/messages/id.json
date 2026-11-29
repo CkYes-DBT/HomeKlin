@@ -2351,6 +2351,7 @@
     },
     "pending": "Memproses pembayaran",
     "errors": {
+      "offline": "Tidak ada koneksi internet, jadi pembayaran belum dimulai. Coba lagi setelah tersambung.",
       "cardFields": "Isi nomor kartu, tanggal berlaku, dan CVV dengan benar.",
       "cardInvalid": "Kartu tidak diterima. Periksa nomor, tanggal berlaku, dan CVV Anda.",
       "cardUnavailable": "Pembayaran kartu belum dapat dipakai sekarang. Pilih cara lain atau coba lagi nanti.",

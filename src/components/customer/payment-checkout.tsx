@@ -69,6 +69,8 @@ export function PaymentCheckout({ orderId, details, clientKey, amountText, summa
     if (busy) return;
     setError(null);
     setPresses((count) => count + 1);
+    // Offline, nothing is charged and the choice stays as it is (QA 2026-11-29, LNJ_071).
+    if (!navigator.onLine) return setError(t("errors.offline"));
     setWorking(true);
     try {
       let choice: PaymentChoice;
@@ -106,6 +108,7 @@ export function PaymentCheckout({ orderId, details, clientKey, amountText, summa
   async function change() {
     if (busy) return;
     setError(null);
+    if (!navigator.onLine) return setError(t("errors.offline"));
     setWorking(true);
     try {
       const result = await changePaymentMethod({ orderId });

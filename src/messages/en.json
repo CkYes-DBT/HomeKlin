@@ -2351,6 +2351,7 @@
     },
     "pending": "Processing the payment",
     "errors": {
+      "offline": "There is no internet connection, so the payment has not started. Try again once you are connected.",
       "cardFields": "Fill in the card number, expiry date and CVV correctly.",
       "cardInvalid": "The card was not accepted. Check the number, expiry date and CVV.",
       "cardUnavailable": "Paying by card is not available right now. Choose another way or try again later.",
