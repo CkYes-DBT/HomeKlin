@@ -44,6 +44,20 @@ describe("the cleaner's jobs", { timeout: 30_000 }, () => {
     expect(Object.keys(row)).not.toContain("agency_id");
   });
 
+  it("keeps a checked-in job that was never checked out, however old, so the cleaner can close it", async () => {
+    const stale = await world.job({ startsAt: at(-hours(40)), checkedIn: true });
+    const neverCame = await world.job({ startsAt: at(-hours(41)) });
+
+    const { data, error } = await world.users.cleanerA.client.rpc("my_jobs");
+    expect(error).toBeNull();
+    const ids = (data ?? []).map((row: { order_id: string }) => row.order_id);
+    expect(ids).toContain(stale);
+    // A job nobody checked in to cannot be done any more, so it still leaves the list.
+    expect(ids).not.toContain(neverCame);
+
+    expect((await world.users.cleanerA.client.rpc("check_out", { p_order: stale })).error).toBeNull();
+  });
+
   it("is for cleaners only", async () => {
     for (const client of [world.users.customer.client, world.users.agencyA.client, world.users.admin.client]) {
       expect((await client.rpc("my_jobs")).error?.code).toBe("42501");
