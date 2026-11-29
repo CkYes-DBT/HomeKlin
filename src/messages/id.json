@@ -2287,6 +2287,7 @@
     },
     "closedBody": "Pesanan ini tidak dapat dibayar lagi. Pilih jadwal baru untuk memesan.",
     "bookAgain": "Pesan lagi",
+    "sandboxBodyNoCard": "Selesaikan dengan simulator Midtrans.",
     "sandboxBody": "Selesaikan dengan simulator Midtrans atau kartu uji.",
     "orderLabel": "Pesanan Anda",
     "orderTitle": "Pesanan Anda",

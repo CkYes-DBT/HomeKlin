@@ -2287,6 +2287,7 @@
     },
     "closedBody": "This order can no longer be paid. Choose a new time to book.",
     "bookAgain": "Book again",
+    "sandboxBodyNoCard": "Finish it with the Midtrans simulator.",
     "sandboxBody": "Finish it with the Midtrans simulator or a test card.",
     "orderLabel": "Your order",
     "orderTitle": "Your order",

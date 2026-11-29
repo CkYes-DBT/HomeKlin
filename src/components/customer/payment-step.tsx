@@ -10,7 +10,7 @@ import { BookingStepper } from "./booking-stepper";
 import { flowCard, flowCardTitle, flowNote, flowPageTitle, flowPrimaryButton, flowTextLink } from "./flow-styles";
 import { getOrderWords, OrderStatusPill } from "./order-status";
 import { PaymentCheckout } from "./payment-checkout";
-import { paymentMethodKey } from "./payment-method";
+import { paymentMethodKey, sandboxBodyKey } from "./payment-method";
 import { ResendEmail } from "./resend-email";
 
 type StepProps = {
@@ -98,7 +98,7 @@ export async function PaymentStep({
           <p className="flex items-start gap-3 rounded-lg bg-warning-surface px-4 py-3 text-sm text-warning md:px-5">
             <Info className="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
             <span>
-              <strong className="font-semibold">{tPayment("sandboxNote")}</strong> {t("sandboxBody")}
+              <strong className="font-semibold">{tPayment("sandboxNote")}</strong> {t(sandboxBodyKey(clientKey))}
             </span>
           </p>
         ) : null}

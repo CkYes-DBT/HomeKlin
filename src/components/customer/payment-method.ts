@@ -15,6 +15,14 @@ const methods: Record<string, PaymentMethodKey> = {
   cstore: "store",
 };
 
+/**
+ * The payment step's simulation note: it mentions the test card only where paying by card is offered,
+ * which needs Midtrans' public key (QA 2026-11-29, E2E_005).
+ */
+export function sandboxBodyKey(clientKey: string | null): "sandboxBody" | "sandboxBodyNoCard" {
+  return clientKey ? "sandboxBody" : "sandboxBodyNoCard";
+}
+
 export function paymentMethodKey(type: string | null): PaymentMethodKey | null {
   if (!type) return null;
   return Object.hasOwn(methods, type) ? methods[type] : "other";
