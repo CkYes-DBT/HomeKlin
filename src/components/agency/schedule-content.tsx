@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight, CircleSlash, MapPin } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CircleSlash, MapPin } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Notice } from "@/components/admin/notice";
 import { getSlotLabels } from "@/components/customer/slot-labels";
@@ -17,8 +17,11 @@ import {
   groupScheduleDays,
   jakartaToday,
   lastScheduleWeek,
+  openDay,
   parseScheduleArea,
+  parseScheduleDay,
   parseScheduleWeek,
+  scheduleDayTotals,
   scheduleWeek,
 } from "./schedule-time";
 import { SlotRowActions } from "./slot-row-actions";
@@ -29,8 +32,9 @@ const navLink =
   "inline-flex min-h-touch items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-out-quart";
 
 // "Jadwal" (T27): the agency's own arrival windows, one week of seven Jakarta days at a time (?week=0 to
-// 8, the 60 days agency_slots() lists), optionally one of its areas (?area=), by day and then by area,
-// each with its booked places and capacity, which it can change, and a remove button for windows nobody
+// 8, the 60 days agency_slots() lists), optionally one of its areas (?area=), by day and then by area.
+// Each day folds (the first one and ?day= start open) and says its windows and booked places. Each window
+// shows its booked places and capacity, which it can change, and a remove button for windows nobody
 // booked. Above the list, the form that adds a window. Everything is read with the agency's own session:
 // the database answers with this agency's windows only (supabase/migrations/20261104150000_agency_back_office.sql).
 export async function ScheduleContent({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -62,6 +66,7 @@ export async function ScheduleContent({ searchParams }: { searchParams: Promise<
   const today = jakartaToday(now);
   const week = parseScheduleWeek(params.week);
   const areaFilter = parseScheduleArea(params.area, agency.areaIds);
+  const chosenDay = parseScheduleDay(params.day);
   const range = scheduleWeek(week, now);
   const days = groupScheduleDays(areaFilter ? slots.filter((slot) => slot.areaId === areaFilter) : slots, agency.areaIds, range);
   const count = days.reduce((sum, day) => sum + day.areas.reduce((inDay, area) => inDay + area.slots.length, 0), 0);
@@ -145,12 +150,16 @@ export async function ScheduleContent({ searchParams }: { searchParams: Promise<
           </EmptyState>
         ) : (
           <ol className="flex flex-col gap-4">
-            {days.map((day) => (
+            {days.map((day, index) => (
               <li key={day.date} className="rounded-lg border border-border bg-card">
-                <section aria-labelledby={`day-${day.date}`}>
-                  <h3 id={`day-${day.date}`} className="border-b border-border px-4 py-3 font-display text-base font-semibold text-ink md:px-5">
-                    {dayName(day.date)}
-                  </h3>
+                <details open={openDay(day.date, index, chosenDay)} className="group">
+                  <summary className="flex min-h-touch cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-4 py-3 group-open:rounded-b-none group-open:border-b group-open:border-border hover:bg-sunken md:px-5 [&::-webkit-details-marker]:hidden">
+                    <ChevronDown className="size-4 shrink-0 text-ink-muted transition-transform duration-150 ease-out-quart group-open:rotate-180" aria-hidden="true" />
+                    <h3 id={`day-${day.date}`} className="font-display text-base font-semibold text-ink">
+                      {dayName(day.date)}
+                    </h3>
+                    <span className="text-sm text-ink-muted tabular-nums">{t("daySummary", scheduleDayTotals(day))}</span>
+                  </summary>
                   {day.areas.map((group) => (
                     <div key={group.areaId} className="border-b border-border last:border-b-0">
                       <h4 className="flex items-center gap-1.5 bg-sunken px-4 py-2 text-xs font-semibold text-ink-muted md:px-5">
@@ -191,7 +200,7 @@ export async function ScheduleContent({ searchParams }: { searchParams: Promise<
                       </ul>
                     </div>
                   ))}
-                </section>
+                </details>
               </li>
             ))}
           </ol>

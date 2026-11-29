@@ -58,7 +58,9 @@ export function AddSlotForm({ areas, areaFilter, minDate, maxDate, addSlot }: Ad
     if (!result?.ok) return { formError: result?.formError ?? "unavailable" };
     const added = { areaId, startsAt: window.startsAt, endsAt: window.endsAt };
     const week = weekOfSlot(window.startsAt, new Date());
-    router.replace({ pathname: "/agency/schedule", query: areaFilter ? { week: String(week), area: areaFilter } : { week: String(week) } }, { scroll: false });
+    // The window's day starts open, so the agency sees what it added.
+    const shown = { week: String(week), day: jakartaDateOf(window.startsAt) };
+    router.replace({ pathname: "/agency/schedule", query: areaFilter ? { ...shown, area: areaFilter } : shown }, { scroll: false });
     return { added };
   }, null);
   const resultKey = useResultKey(state);

@@ -950,6 +950,7 @@
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
     "thisWeek": "This week, {from} to {to}",
+    "daySummary": "{windows, plural, one {# slot} other {# slots}}, {booked, number} of {capacity, number} places booked",
     "weekSummary": "{count, plural, =0 {No slots yet} one {# slot} other {# slots}}",
     "emptyTitle": "No slots this week yet",
     "emptyBody": "Add a slot with the form beside this list. Customers see it straight away as an arrival time they can choose.",

@@ -950,6 +950,7 @@
     "previousWeek": "Minggu sebelumnya",
     "nextWeek": "Minggu berikutnya",
     "thisWeek": "Minggu ini, {from} sampai {to}",
+    "daySummary": "{windows, plural, other {# jendela}}, {booked, number} dari {capacity, number} tempat terisi",
     "weekSummary": "{count, plural, =0 {Belum ada jendela} other {# jendela}}",
     "emptyTitle": "Belum ada jendela minggu ini",
     "emptyBody": "Tambahkan jendela dengan formulir di samping. Pelanggan langsung melihatnya sebagai waktu kedatangan yang bisa dipilih.",

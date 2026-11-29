@@ -85,6 +85,27 @@ export function parseScheduleArea(value: string | string[] | undefined, areaIds:
 
 export type ScheduleDay = { date: string; areas: { areaId: string; slots: AgencySlot[] }[] };
 
+/** ?day= in the address, a Jakarta date: the day to show open, such as the one a window was added to. */
+export function parseScheduleDay(value: string | string[] | undefined): string | null {
+  const text = first(value);
+  return text && /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : null;
+}
+
+/** The week folds by day (QA 2026-11-29, AGN_132): the first day listed and the chosen one start open. */
+export function openDay(date: string, index: number, chosen: string | null): boolean {
+  return index === 0 || date === chosen;
+}
+
+/** What a folded day says: its windows, and how many of their places are booked. */
+export function scheduleDayTotals(day: ScheduleDay): { windows: number; booked: number; capacity: number } {
+  const slots = day.areas.flatMap((area) => area.slots);
+  return {
+    windows: slots.length,
+    booked: slots.reduce((sum, slot) => sum + slot.booked, 0),
+    capacity: slots.reduce((sum, slot) => sum + slot.capacity, 0),
+  };
+}
+
 /**
  * The windows of one week by Jakarta day, and within a day by area (in `areaOrder`, the agency's own
  * areas), each area's windows earliest first. Days without windows are left out.
