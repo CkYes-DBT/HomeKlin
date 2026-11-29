@@ -2,7 +2,7 @@
 
 import { ArrowRight, CircleAlert, LoaderCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useActionState, useRef, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { flowAccentButton, flowInput } from "@/components/customer/flow-styles";
 import { openGuestTicket, type GuestFormState } from "@/lib/support/guest-actions";
 
@@ -24,6 +24,14 @@ export function GuestTicketForm({ initialQuestion }: { initialQuestion: string }
   // Counts the sends, so the same refusal twice is announced twice.
   const [sends, setSends] = useState(0);
   const form = useRef<HTMLFormElement>(null);
+  const question = useRef<HTMLTextAreaElement>(null);
+  // While hydrating, React puts a textarea's server-rendered text back over anything typed before then
+  // (QA 2026-11-29, LNJ_120). So the server sends the box empty, and the search words go in once the page
+  // is ready, unless the visitor has typed meanwhile.
+  useEffect(() => {
+    const box = question.current;
+    if (box && box.value === "") box.value = initialQuestion.slice(0, maxLength);
+  }, [initialQuestion]);
 
   const refusal = !pending ? state?.formError : undefined;
   const fieldError = (field: "nameInvalid" | "emailInvalid" | "questionInvalid") =>
@@ -96,10 +104,10 @@ export function GuestTicketForm({ initialQuestion }: { initialQuestion: string }
         </label>
         <textarea
           {...field("tamu-pertanyaan", questionError)}
+          ref={question}
           name="question"
           rows={4}
           maxLength={maxLength}
-          defaultValue={initialQuestion.slice(0, maxLength)}
           onChange={() => tooShort && setTooShort(false)}
           className={`${flowInput} min-h-28 resize-y py-3`}
         />
