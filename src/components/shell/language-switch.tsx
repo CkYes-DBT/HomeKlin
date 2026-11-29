@@ -16,12 +16,6 @@ type LanguageSwitchProps = {
   onDark?: boolean;
   /** Only a link to the other language: the landing header on phones, where the toggle does not fit. */
   compact?: boolean;
-  /**
-   * Keeps the page's query on a click (the booking flow: the choice on step 2, the order on step 3).
-   * Read from the address at the click, so the switch still renders on the server; the link itself
-   * keeps the path only, which is where it leads without JavaScript.
-   */
-  keepQuery?: boolean;
 };
 
 // The segmented toggle ID | EN (markdown/design.md, Forms): a track with a 1 px control edge, the
@@ -30,8 +24,9 @@ type LanguageSwitchProps = {
 // stop. The other language is a real link to the same page (next-intl's Link with `locale`), so the
 // switch works without JavaScript: next-intl writes the NEXT_LOCALE cookie on click, and without
 // JavaScript the proxy writes it when the linked page loads. The link keeps only the path: reading the
-// query (useSearchParams) would move this component's rendering to the browser. The booking flow's
-// pages carry their state in the query, so there (keepQuery) a click adds it from the address.
+// query (useSearchParams) would move this component's rendering to the browser. Pages carry state in
+// the query (a search, a range of days, where to go after signing in, the booking's choice), so a click
+// adds it from the address (QA 2026-11-29, TAM_020); without JavaScript the link leads to the path.
 // Every segment is a 44 px target; its pill is drawn inside a transparent border (bg-clip-padding),
 // which gives the 4 px gap to the track without shrinking the target.
 const tones = {
@@ -66,18 +61,17 @@ export function LanguageSwitch({
   palette = "evergreen",
   onDark = false,
   compact = false,
-  keepQuery = false,
 }: LanguageSwitchProps) {
   const t = useTranslations("LanguageSwitch");
   const current = useLocale();
   const pathname = usePathname();
   const router = useRouter();
 
-  /** With keepQuery: the same page in the other language, with the address's query. */
+  /** The same page in the other language, with the address's query. */
   function withQuery(locale: Locale) {
     return (event: MouseEvent<HTMLAnchorElement>) => {
       const search = window.location.search;
-      if (!keepQuery || !search) return;
+      if (!search) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
       router.push({ pathname, query: Object.fromEntries(new URLSearchParams(search)) }, { locale });
