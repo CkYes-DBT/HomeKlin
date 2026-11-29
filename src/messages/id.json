@@ -407,6 +407,7 @@
       "reload": "Muat ulang"
     },
     "composer": {
+      "offline": "Tidak ada koneksi internet, jadi pesan belum terkirim. Coba lagi setelah tersambung.",
       "labelCustomer": "Tulis pesan",
       "labelAdmin": "Tulis balasan",
       "sendCustomer": "Kirim",

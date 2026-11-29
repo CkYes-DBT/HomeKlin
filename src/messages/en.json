@@ -407,6 +407,7 @@
       "reload": "Reload"
     },
     "composer": {
+      "offline": "There is no internet connection, so the message was not sent. Try again once you are connected.",
       "labelCustomer": "Write a message",
       "labelAdmin": "Write a reply",
       "sendCustomer": "Send",

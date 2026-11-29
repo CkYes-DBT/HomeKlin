@@ -313,6 +313,8 @@ export function Composer({ ticketId, viewer, send = postSignedIn }: ComposerProp
   const [state, formAction, pending] = useActionState<ComposerState, FormData>(send, null);
   const [body, setBody] = useState("");
   const [empty, setEmpty] = useState(false);
+  // Offline, nothing is sent and the draft stays in the box (QA 2026-11-29, LNJ_070).
+  const [offline, setOffline] = useState(false);
   // Counts the sends, so the same refusal twice is announced twice.
   const [sends, setSends] = useState(0);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -325,7 +327,8 @@ export function Composer({ ticketId, viewer, send = postSignedIn }: ComposerProp
   }
 
   const id = `message-${ticketId}`;
-  const error = empty ? t("composer.empty") : state?.formError && !pending ? t(`errors.${state.formError}`) : null;
+  const refusal = state?.formError && !pending ? t(`errors.${state.formError}`) : null;
+  const error = empty ? t("composer.empty") : offline ? t("composer.offline") : refusal;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -338,6 +341,8 @@ export function Composer({ ticketId, viewer, send = postSignedIn }: ComposerProp
     }
     setEmpty(false);
     setSends((count) => count + 1);
+    setOffline(!navigator.onLine);
+    if (!navigator.onLine) return;
     const data = new FormData(event.currentTarget);
     startTransition(() => formAction(data));
   }
