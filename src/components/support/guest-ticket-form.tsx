@@ -21,6 +21,8 @@ export function GuestTicketForm({ initialQuestion }: { initialQuestion: string }
   const locale = useLocale();
   const [state, formAction, pending] = useActionState<GuestFormState, FormData>(openGuestTicket, null);
   const [tooShort, setTooShort] = useState(false);
+  // Offline, nothing is sent and the page stays as it is, with what was typed (QA 2026-11-29, LNJ_070).
+  const [offline, setOffline] = useState(false);
   // Counts the sends, so the same refusal twice is announced twice.
   const [sends, setSends] = useState(0);
   const form = useRef<HTMLFormElement>(null);
@@ -36,8 +38,9 @@ export function GuestTicketForm({ initialQuestion }: { initialQuestion: string }
   const refusal = !pending ? state?.formError : undefined;
   const fieldError = (field: "nameInvalid" | "emailInvalid" | "questionInvalid") =>
     field === "questionInvalid" && tooShort ? t("tooShort") : refusal === field ? tErrors(`errors.${field}`) : null;
-  const formError =
+  const serverError =
     refusal && refusal !== "nameInvalid" && refusal !== "emailInvalid" && refusal !== "questionInvalid" ? tErrors(`errors.${refusal}`) : null;
+  const formError = offline ? t("offline") : serverError;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,6 +53,8 @@ export function GuestTicketForm({ initialQuestion }: { initialQuestion: string }
       return;
     }
     setTooShort(false);
+    setOffline(!navigator.onLine);
+    if (!navigator.onLine) return;
     startTransition(() => formAction(data));
   }
 

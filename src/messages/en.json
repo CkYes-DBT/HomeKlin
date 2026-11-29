@@ -358,6 +358,7 @@
     }
   },
   "SupportTicketForm": {
+    "offline": "There is no internet connection, so the message was not sent. What you typed is still here; try again once you are connected.",
     "question": "Your question",
     "questionHint": "Say briefly what you need, in 5 to 1,000 characters.",
     "tooShort": "Write your question, at least 5 characters.",
@@ -2499,6 +2500,7 @@
     "newerMonth": "Next month"
   },
   "SupportGuestForm": {
+    "offline": "There is no internet connection, so the message was not sent. What you typed is still here; try again once you are connected.",
     "name": "Your name",
     "email": "Email (optional)",
     "emailHint": "Add it if you would like to hear back by email too.",

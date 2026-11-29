@@ -358,6 +358,7 @@
     }
   },
   "SupportTicketForm": {
+    "offline": "Tidak ada koneksi internet, jadi pesan belum terkirim. Isian Anda masih ada; coba lagi setelah tersambung.",
     "question": "Pertanyaan Anda",
     "questionHint": "Jelaskan singkat apa yang Anda butuhkan, 5 sampai 1.000 karakter.",
     "tooShort": "Tulis pertanyaan Anda, paling sedikit 5 karakter.",
@@ -2499,6 +2500,7 @@
     "newerMonth": "Bulan berikutnya"
   },
   "SupportGuestForm": {
+    "offline": "Tidak ada koneksi internet, jadi pesan belum terkirim. Isian Anda masih ada; coba lagi setelah tersambung.",
     "name": "Nama Anda",
     "email": "Email (opsional)",
     "emailHint": "Isi bila Anda ingin dihubungi lewat email juga.",

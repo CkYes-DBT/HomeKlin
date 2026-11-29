@@ -29,6 +29,8 @@ export function TicketForm({ initialQuestion, orders }: TicketFormProps) {
   // typed before then (QA 2026-11-29, LNJ_120).
   const [question, setQuestion] = useState("");
   const [tooShort, setTooShort] = useState(false);
+  // Offline, nothing is sent and the page stays as it is, with what was typed (QA 2026-11-29, LNJ_070).
+  const [offline, setOffline] = useState(false);
   // Counts the sends, so the same refusal twice is announced twice.
   const [sends, setSends] = useState(0);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -39,7 +41,7 @@ export function TicketForm({ initialQuestion, orders }: TicketFormProps) {
 
   const serverError = state?.formError && !pending ? t(`errors.${state.formError}`) : null;
   const questionError = tooShort ? t("tooShort") : state?.formError === "questionInvalid" && !pending ? serverError : null;
-  const formError = questionError ? null : serverError;
+  const formError = offline ? t("offline") : questionError ? null : serverError;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,6 +53,8 @@ export function TicketForm({ initialQuestion, orders }: TicketFormProps) {
       return;
     }
     setTooShort(false);
+    setOffline(!navigator.onLine);
+    if (!navigator.onLine) return;
     const data = new FormData(event.currentTarget);
     startTransition(() => formAction(data));
   }
