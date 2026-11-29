@@ -117,7 +117,7 @@ export async function OrdersHistory({ orders, serviceName, now, filter, month }:
               <Stat term={t("stats.paid")} value={formatRupiah(summary.paidIdr, locale)} wide />
             </dl>
 
-            <RememberHistory href={historyHref(filter, group?.month)} />
+            <RememberHistory href={historyHref(filter, month)} />
             <nav aria-label={t("filterLabel")} className="-mx-1 flex flex-wrap gap-2 px-1">
               {(["all", "done", "notDone"] as const).map((option) => {
                 const active = option === filter;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 
 // "Kembali ke riwayat pesanan" returns to the month and filter the customer was looking at (QA
@@ -20,16 +20,21 @@ export function RememberHistory({ href }: { href: string }) {
   return null;
 }
 
+/** The tab's storage tells nobody when it changes; the link reads it each time it renders. */
+const subscribe = () => () => {};
+
+function remembered(): string {
+  try {
+    const seen = window.sessionStorage.getItem(key);
+    return seen?.startsWith("/orders") ? seen : "/orders";
+  } catch {
+    // Storage blocked: the way back stays the plain list.
+    return "/orders";
+  }
+}
+
 export function BackToHistoryLink({ className, children }: { className: string; children: ReactNode }) {
-  const [href, setHref] = useState("/orders");
-  useEffect(() => {
-    try {
-      const seen = window.sessionStorage.getItem(key);
-      if (seen?.startsWith("/orders")) setHref(seen);
-    } catch {
-      // Storage blocked: the way back stays the plain list.
-    }
-  }, []);
+  const href = useSyncExternalStore(subscribe, remembered, () => "/orders");
   return (
     <Link href={href} className={className}>
       {children}
