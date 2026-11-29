@@ -2496,7 +2496,7 @@
     "filters": {
       "all": "All",
       "done": "Done",
-      "notDone": "Did not go ahead"
+      "notDone": "Did not take place"
     },
     "rowLine": "{code} · {start}-{end} WIB",
     "emptyTitle": "No order history yet",

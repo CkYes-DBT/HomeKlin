@@ -41,7 +41,7 @@ const jakarta = "Asia/Jakarta";
 // "Riwayat pesanan", /orders (2026-11-20): the customer's finished orders on a page of their own, apart
 // from the signed-in home (/home, ./orders-overview.tsx), which holds the orders still to come. The
 // same forest look, laid out as a record rather than a to-do list: a summary of jobs done, recordings
-// still to watch and what was paid; a filter (Semua, Selesai, Tidak jadi) kept in the address; and the
+// still to watch and what was paid; a filter (Semua, Selesai, Tidak terlaksana) kept in the address; and the
 // orders of one month at a time (picked with ./history-month-picker.tsx, kept in the address as
 // ?bulan=2026-11, so the page never becomes one long scroll), the latest job first, as compact rows in
 // one white card, each with its date, its stage, its recording and its price.

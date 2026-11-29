@@ -2496,7 +2496,7 @@
     "filters": {
       "all": "Semua",
       "done": "Selesai",
-      "notDone": "Tidak jadi"
+      "notDone": "Tidak terlaksana"
     },
     "rowLine": "{code} · {start}-{end} WIB",
     "emptyTitle": "Belum ada riwayat pesanan",
