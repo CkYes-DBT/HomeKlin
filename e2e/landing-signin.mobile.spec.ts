@@ -14,7 +14,7 @@ for (const { path, label, target } of [
     await page.goto(path);
     const link = page.getByRole("main").getByRole("link", { name: label, exact: true });
     await expect(link).toBeVisible();
-    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(Math.round((await link.boundingBox())!.height)).toBeGreaterThanOrEqual(44); // sub-pixel layout
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     await link.click();
     await expect(page).toHaveURL(target);
