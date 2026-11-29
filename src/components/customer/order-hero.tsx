@@ -36,12 +36,15 @@ export async function OrderHero({ order, serviceName, arrival, watchHref, now }:
   const [locale, t] = await Promise.all([getLocale(), getTranslations("OrderHero")]);
   const live = liveInProgress(order, now);
   const time = (iso: string) => formatJakartaTime(iso, locale);
-  const missed = orderStage(order, now) === "missed";
+  const stage = orderStage(order, now);
+  const missed = stage === "missed";
   const headline = missed
     ? t("headlineMissed")
     : order.completedAt
     ? t("headlineDone", { time: time(order.completedAt) })
-    : order.checkedInAt
+    : stage === "awaitingCheckOut"
+      ? t("headlineAwaiting")
+      : order.checkedInAt
       ? t("headlineCheckedIn", { time: time(order.checkedInAt) })
       : order.cleanerName
         ? t("headlineAssigned")

@@ -577,6 +577,7 @@
     "errorTitle": "Pesanan tidak dapat ditampilkan",
     "errorBody": "Ada gangguan saat membaca pesanan Anda. Muat ulang halaman untuk mencoba lagi.",
     "retry": "Muat ulang",
+    "detailsLeadAwaiting": "Waktu pekerjaan sudah lewat dan Petugas belum check-out. Hubungi bantuan bila ada yang perlu dicek.",
     "detailsLeadMissed": "Jadwal sudah lewat tanpa Petugas check-in, jadi pekerjaan ini tidak terlaksana.",
     "detailsLeadCompleted": "Pekerjaan ini sudah selesai.",
     "paidWith": "{method}, {price}",
@@ -2215,6 +2216,7 @@
     "role": "Petugas HomeKlin",
     "photoAlt": "Foto {name}",
     "unassignedName": "Petugas sedang kami tugaskan",
+    "headlineAwaiting": "Menunggu konfirmasi selesai",
     "headlineMissed": "Pesanan ini tidak terlaksana",
     "missedName": "Tidak ada Petugas",
     "missedBody": "Jadwalnya sudah lewat. Hubungi bantuan bila Anda perlu jadwal baru.",
@@ -2241,6 +2243,7 @@
       "upcoming": "Berikutnya:"
     },
     "steps": {
+      "awaiting": "Menunggu konfirmasi selesai",
       "ordered": {
         "done": "Dipesan",
         "current": "Dipesan",

@@ -54,10 +54,18 @@ export async function OrderDetails({ order, serviceName, duration, areaName, now
   const awaitingPayment = order.status === "pending_payment";
   const recording = recordingState(order, now.getTime());
   const live = liveInProgress(order, now);
-  // A paid order that will not happen any more says so here too, as its card on the list does (CUS_031).
+  // A paid order that will not happen any more, or waits to be confirmed as done, says so here too, as
+  // its card on the list does (CUS_031, CUS_032).
   const stage = orderStage(order, now);
-  const pill = stage === "missed" ? { status: stage, label: tStage(stage) } : { status: order.status, label: words.status(order.status) };
-  const lead = order.completedAt ? t("detailsLeadCompleted") : stage === "missed" ? t("detailsLeadMissed") : t(`detailsLead.${order.status}`);
+  const awaitingCheckOut = stage === "awaitingCheckOut";
+  const pill = stage === "missed" || awaitingCheckOut ? { status: stage, label: tStage(stage) } : { status: order.status, label: words.status(order.status) };
+  const lead = order.completedAt
+    ? t("detailsLeadCompleted")
+    : stage === "missed"
+      ? t("detailsLeadMissed")
+      : awaitingCheckOut
+        ? t("detailsLeadAwaiting")
+        : t(`detailsLead.${order.status}`);
   const method = paymentMethodKey(order.paymentMethod);
   const service = words.service(serviceName);
   const price = formatRupiah(order.priceIdr, locale);

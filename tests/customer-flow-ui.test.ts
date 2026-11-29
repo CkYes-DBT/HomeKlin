@@ -140,6 +140,15 @@ describe("orderTimeline", () => {
     expect(orderTimeline(base, new Date(Date.parse(base.endsAt) - 60_000))).toHaveLength(6);
   });
 
+  it("a job hours past its window without a check-out waits to be confirmed, with no estimate", () => {
+    const order = { ...base, cleanerName: "Wulan Anggraeni", checkedInAt: base.startsAt };
+    const muchLater = new Date(Date.parse(base.endsAt) + 48 * 3_600_000);
+    const steps = orderTimeline(order, muchLater);
+    expect(steps.find((step) => step.state === "current")).toMatchObject({ key: "inProgress", waiting: true });
+    expect(steps.at(-1)).toEqual({ key: "completed", state: "upcoming", at: null, estimate: false });
+    expect(orderTimeline(order, new Date(base.startsAt)).find((step) => step.key === "inProgress")).not.toHaveProperty("waiting");
+  });
+
   it("a failed or cancelled order has no steps to follow", () => {
     expect(orderTimeline({ ...base, status: "failed" })).toEqual([]);
     expect(orderTimeline({ ...base, status: "cancelled" })).toEqual([]);

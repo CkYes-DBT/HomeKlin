@@ -46,7 +46,7 @@ export async function OrderTimelineCard({ order }: { order: TimelineOrder & Pick
               <div className="flex min-w-0 flex-col pt-0.5">
                 <p className={step.state === "upcoming" ? "text-ink-muted" : "font-semibold text-ink"}>
                   <span className="sr-only">{t(`state.${step.state}`)} </span>
-                  {t(`steps.${step.key}.${step.state}`, { time })}
+                  {step.waiting ? t("steps.awaiting") : t(`steps.${step.key}.${step.state}`, { time })}
                 </p>
                 {sub ? <p className="text-sm text-ink-muted tabular-nums">{sub}</p> : null}
               </div>

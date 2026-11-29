@@ -11,7 +11,8 @@ import { orderStage } from "./order-stage";
 
 export type TimelineKey = "ordered" | "paid" | "assigned" | "checkedIn" | "inProgress" | "completed";
 export type TimelineState = "done" | "current" | "upcoming";
-export type TimelineStep = { key: TimelineKey; state: TimelineState; at: string | null; estimate: boolean };
+/** waiting: the job is hours past its window with no check-out, so it waits to be confirmed as done. */
+export type TimelineStep = { key: TimelineKey; state: TimelineState; at: string | null; estimate: boolean; waiting?: true };
 
 type TimelineOrder = Pick<
   CustomerOrder,
@@ -32,12 +33,16 @@ export function orderTimeline(order: TimelineOrder, now?: Date): TimelineStep[] 
     at,
     estimate,
   });
+  const waiting = stage === "awaitingCheckOut";
+  const working = step("inProgress", completed ? "done" : checkedIn ? "current" : "upcoming");
   return [
     step("ordered", "done", order.createdAt),
     step("paid", paid ? "done" : "current"),
     step("assigned", assigned ? "done" : paid ? "current" : "upcoming", assigned ? order.assignedAt : null),
     step("checkedIn", checkedIn ? "done" : "upcoming", order.checkedInAt),
-    step("inProgress", completed ? "done" : checkedIn ? "current" : "upcoming"),
-    completed ? step("completed", "done", order.completedAt) : step("completed", "upcoming", order.endsAt, true),
+    waiting ? { ...working, waiting: true } : working,
+    completed
+      ? step("completed", "done", order.completedAt)
+      : step("completed", "upcoming", waiting ? null : order.endsAt, !waiting),
   ];
 }

@@ -577,6 +577,7 @@
     "errorTitle": "Your order could not be shown",
     "errorBody": "Something went wrong while reading your order. Reload the page to try again.",
     "retry": "Reload",
+    "detailsLeadAwaiting": "The job's time has passed and the cleaner has not checked out. Contact support if something needs checking.",
     "detailsLeadMissed": "The booked time passed without a cleaner checking in, so this job did not take place.",
     "detailsLeadCompleted": "This job is done.",
     "paidWith": "{method}, {price}",
@@ -2215,6 +2216,7 @@
     "role": "HomeKlin cleaner",
     "photoAlt": "Photo of {name}",
     "unassignedName": "We are assigning your cleaner",
+    "headlineAwaiting": "Waiting to be confirmed as done",
     "headlineMissed": "This order did not take place",
     "missedName": "No cleaner",
     "missedBody": "The booked time has passed. Contact support if you need a new time.",
@@ -2241,6 +2243,7 @@
       "upcoming": "Next:"
     },
     "steps": {
+      "awaiting": "Awaiting completion",
       "ordered": {
         "done": "Ordered",
         "current": "Ordered",
