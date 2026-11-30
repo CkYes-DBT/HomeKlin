@@ -72,6 +72,13 @@ describe("statusRows", () => {
     ]);
   });
 
+  it("never adds up to more or less than 100%", () => {
+    // 88.4, 0, 3.4 and 8.2 percent round on their own to 99; 87.6, 0, 2.7, 9.7 would give 101.
+    for (const counts of [{ paid: 88, pending_payment: 0, failed: 3, cancelled: 10 }, { paid: 1, pending_payment: 1, failed: 1, cancelled: 0 }]) {
+      expect(statusRows(counts).reduce((sum, row) => sum + row.percent, 0)).toBe(100);
+    }
+  });
+
   it("shows no share when there are no orders yet", () => {
     expect(statusRows({ pending_payment: 0, paid: 0, failed: 0, cancelled: 0 }).map((row) => row.percent)).toEqual([0, 0, 0, 0]);
   });

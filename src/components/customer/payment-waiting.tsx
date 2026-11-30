@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { PaymentDetails } from "@/lib/payment/methods";
+import { simulatorAddress, type PaymentDetails } from "@/lib/payment/methods";
 import { flowCard, flowCardTitle, flowOutlineButton } from "./flow-styles";
 
 type Props = {
@@ -110,7 +110,7 @@ export function PaymentWaiting({ details, amountText, changing, onChange }: Prop
             <strong className="font-semibold">{t("waiting.sandbox.title")}.</strong> {t("waiting.sandbox.body")}
           </p>
           <a
-            href="https://simulator.sandbox.midtrans.com/"
+            href={simulatorAddress(details)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-touch items-center gap-1.5 font-semibold underline underline-offset-4 hover:decoration-2"

@@ -48,13 +48,27 @@ export function signInDay(moment: string, now: Date): "today" | "yesterday" | "e
 /** The statuses in the order the owner reads them: what earned money first. */
 export const statusOrder = ["paid", "pending_payment", "failed", "cancelled"] as const satisfies readonly OrderStatus[];
 
+/**
+ * Whole percentages that add up to 100 (the largest remainder method): rounding each share on its own
+ * could show 101% (QA 2026-11-29, OWN_005). All zero when there is nothing to share.
+ */
+export function wholePercents(counts: readonly number[]): number[] {
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  if (total === 0) return counts.map(() => 0);
+  const exact = counts.map((count) => (count * 100) / total);
+  const percents = exact.map(Math.floor);
+  const left = 100 - percents.reduce((sum, percent) => sum + percent, 0);
+  exact
+    .map((value, index) => ({ index, remainder: value - Math.floor(value) }))
+    .sort((a, b) => b.remainder - a.remainder || a.index - b.index)
+    .slice(0, left)
+    .forEach(({ index }) => (percents[index] += 1));
+  return percents;
+}
+
 export function statusRows(byStatus: OrderStatusCounts) {
-  const total = statusOrder.reduce((sum, status) => sum + byStatus[status], 0);
-  return statusOrder.map((status) => ({
-    status,
-    count: byStatus[status],
-    percent: total === 0 ? 0 : Math.round((byStatus[status] / total) * 100),
-  }));
+  const percents = wholePercents(statusOrder.map((status) => byStatus[status]));
+  return statusOrder.map((status, index) => ({ status, count: byStatus[status], percent: percents[index] }));
 }
 
 export type ChartBucket = { date: string; end: string; amountIdr: number };

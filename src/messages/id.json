@@ -10,6 +10,21 @@
   "SkipLink": {
     "label": "Langsung ke konten utama"
   },
+  "ErrorPage": {
+    "title": "Halaman belum bisa ditampilkan",
+    "body": "Periksa koneksi internet Anda, lalu coba lagi. Yang belum terkirim perlu dikirim ulang.",
+    "retry": "Coba lagi",
+    "home": "Ke halaman utama"
+  },
+  "Pagination": {
+    "label": "Halaman daftar",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "page": "Halaman {page, number} dari {pages, number}"
+  },
+  "Offline": {
+    "stay": "Tidak ada koneksi internet. Anda tetap di halaman ini; coba lagi setelah tersambung."
+  },
   "NotFound": {
     "title": "Halaman tidak ditemukan",
     "body": "Alamat ini tidak ada di HomeKlin. Periksa kembali tautannya, atau mulai lagi dari halaman utama.",
@@ -103,6 +118,7 @@
     "lead": "Pilih layanan dan jam di area Anda, bayar di muka, lalu tonton Petugas HomeKlin bekerja dari ponsel Anda.",
     "cta": "Pesan sekarang",
     "prices": "Lihat harga",
+    "haveAccount": "Sudah punya akun?",
     "photoAlt": "Petugas kebersihan mengelap meja dapur"
   },
   "HeroJobCard": {
@@ -352,6 +368,7 @@
     }
   },
   "SupportTicketForm": {
+    "offline": "Tidak ada koneksi internet, jadi pesan belum terkirim. Isian Anda masih ada; coba lagi setelah tersambung.",
     "question": "Pertanyaan Anda",
     "questionHint": "Jelaskan singkat apa yang Anda butuhkan, 5 sampai 1.000 karakter.",
     "tooShort": "Tulis pertanyaan Anda, paling sedikit 5 karakter.",
@@ -400,6 +417,7 @@
       "reload": "Muat ulang"
     },
     "composer": {
+      "offline": "Tidak ada koneksi internet, jadi pesan belum terkirim. Coba lagi setelah tersambung.",
       "labelCustomer": "Tulis pesan",
       "labelAdmin": "Tulis balasan",
       "sendCustomer": "Kirim",
@@ -577,6 +595,8 @@
     "errorTitle": "Pesanan tidak dapat ditampilkan",
     "errorBody": "Ada gangguan saat membaca pesanan Anda. Muat ulang halaman untuk mencoba lagi.",
     "retry": "Muat ulang",
+    "detailsLeadAwaiting": "Waktu pekerjaan sudah lewat dan Petugas belum check-out. Hubungi bantuan bila ada yang perlu dicek.",
+    "detailsLeadMissed": "Jadwal sudah lewat tanpa Petugas check-in, jadi pekerjaan ini tidak terlaksana.",
     "detailsLeadCompleted": "Pekerjaan ini sudah selesai.",
     "paidWith": "{method}, {price}",
     "helpLabel": "Bantuan",
@@ -934,6 +954,7 @@
     "previousWeek": "Minggu sebelumnya",
     "nextWeek": "Minggu berikutnya",
     "thisWeek": "Minggu ini, {from} sampai {to}",
+    "daySummary": "{windows, plural, other {# jendela}}, {booked, number} dari {capacity, number} tempat terisi",
     "weekSummary": "{count, plural, =0 {Belum ada jendela} other {# jendela}}",
     "emptyTitle": "Belum ada jendela minggu ini",
     "emptyBody": "Tambahkan jendela dengan formulir di samping. Pelanggan langsung melihatnya sebagai waktu kedatangan yang bisa dipilih.",
@@ -2214,6 +2235,10 @@
     "role": "Petugas HomeKlin",
     "photoAlt": "Foto {name}",
     "unassignedName": "Petugas sedang kami tugaskan",
+    "headlineAwaiting": "Menunggu konfirmasi selesai",
+    "headlineMissed": "Pesanan ini tidak terlaksana",
+    "missedName": "Tidak ada Petugas",
+    "missedBody": "Jadwalnya sudah lewat. Hubungi bantuan bila Anda perlu jadwal baru.",
     "unassignedBody": "Nama dan fotonya tampil di sini setelah ditugaskan.",
     "checkedInFact": "Check-in di alamat Anda pukul {time} WIB",
     "liveFact": "Dapat ditonton langsung dari halaman ini",
@@ -2237,6 +2262,7 @@
       "upcoming": "Berikutnya:"
     },
     "steps": {
+      "awaiting": "Menunggu konfirmasi selesai",
       "ordered": {
         "done": "Dipesan",
         "current": "Dipesan",
@@ -2280,6 +2306,7 @@
     },
     "closedBody": "Pesanan ini tidak dapat dibayar lagi. Pilih jadwal baru untuk memesan.",
     "bookAgain": "Pesan lagi",
+    "sandboxBodyNoCard": "Selesaikan dengan simulator Midtrans.",
     "sandboxBody": "Selesaikan dengan simulator Midtrans atau kartu uji.",
     "orderLabel": "Pesanan Anda",
     "orderTitle": "Pesanan Anda",
@@ -2327,6 +2354,7 @@
     },
     "pending": "Memproses pembayaran",
     "errors": {
+      "offline": "Tidak ada koneksi internet, jadi pembayaran belum dimulai. Coba lagi setelah tersambung.",
       "cardFields": "Isi nomor kartu, tanggal berlaku, dan CVV dengan benar.",
       "cardInvalid": "Kartu tidak diterima. Periksa nomor, tanggal berlaku, dan CVV Anda.",
       "cardUnavailable": "Pembayaran kartu belum dapat dipakai sekarang. Pilih cara lain atau coba lagi nanti.",
@@ -2472,7 +2500,7 @@
     "filters": {
       "all": "Semua",
       "done": "Selesai",
-      "notDone": "Tidak jadi"
+      "notDone": "Tidak terlaksana"
     },
     "rowLine": "{code} · {start}-{end} WIB",
     "emptyTitle": "Belum ada riwayat pesanan",
@@ -2485,6 +2513,7 @@
     "newerMonth": "Bulan berikutnya"
   },
   "SupportGuestForm": {
+    "offline": "Tidak ada koneksi internet, jadi pesan belum terkirim. Isian Anda masih ada; coba lagi setelah tersambung.",
     "name": "Nama Anda",
     "email": "Email (opsional)",
     "emailHint": "Isi bila Anda ingin dihubungi lewat email juga.",

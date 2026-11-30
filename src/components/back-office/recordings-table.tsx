@@ -4,6 +4,7 @@ import type { SlotLabels } from "@/components/customer/slot-labels";
 import { jakartaDayOf } from "@/components/customer/booking-query";
 import { Link } from "@/i18n/navigation";
 import type { AdminJob } from "@/lib/jobs/jobs";
+import { pageQuery } from "@/lib/paging";
 import type { AdminRecordingState } from "./admin-console";
 
 /** A finished job as the table shows it. */
@@ -17,6 +18,8 @@ type RecordingsTableProps = {
   rows: readonly RecordingRow[];
   /** The recording being played, if any, so its row says so. */
   playing: string | null;
+  /** The list's page, so playing a recording keeps it. */
+  page: number;
   labels: SlotLabels;
   now: Date;
 };
@@ -35,7 +38,7 @@ const stateIcons: Record<AdminRecordingState, { Icon: LucideIcon; tone: string }
 // A real table on a desk; below 1024 px the agency and the cleaner move under the service, and below
 // 768 px each job is one cell, so nothing scrolls sideways. Hidden cells are display: none, so a
 // screen reader meets each fact once. Times in Jakarta time (WIB).
-export async function RecordingsTable({ rows, playing, labels, now }: RecordingsTableProps) {
+export async function RecordingsTable({ rows, playing, page, labels, now }: RecordingsTableProps) {
   const t = await getTranslations("AdminRecordingsPage");
 
   const day = (iso: string) => labels.day({ date: jakartaDayOf(iso, now).date, relative: null });
@@ -81,7 +84,7 @@ export async function RecordingsTable({ rows, playing, labels, now }: Recordings
     }
     return (
       <Link
-        href={`/admin/recordings?recording=${row.recordingId}`}
+        href={{ pathname: "/admin/recordings", query: { ...pageQuery(page), recording: row.recordingId } }}
         className="-ml-3 inline-flex min-h-touch items-center gap-1.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-primary underline decoration-1 underline-offset-4 transition-colors duration-150 ease-out-quart hover:bg-sunken hover:decoration-2 active:bg-lime-wash"
       >
         <CirclePlay className="size-4 shrink-0" aria-hidden="true" />

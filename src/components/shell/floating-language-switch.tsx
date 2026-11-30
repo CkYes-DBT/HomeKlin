@@ -3,8 +3,7 @@ import { LanguageSwitch } from "./language-switch";
 type FloatingLanguageSwitchProps = {
   /**
    * app: the customer app, above the phone's bottom bar. flow: the booking flow, which has no bottom
-   * bar: over the bottom edge, lifted above the phone's booking bar while it shows. There the switch
-   * keeps the page's query (the choice, the order), so a new language stays on the same step.
+   * bar: over the bottom edge, lifted above the phone's booking bar while it shows.
    */
   place?: "app" | "flow";
 };
@@ -20,7 +19,7 @@ export function FloatingLanguageSwitch({ place = "app" }: FloatingLanguageSwitch
   const corner = place === "flow" ? "float-corner-flow transition-[bottom] duration-200 ease-out-quart" : "float-corner";
   return (
     <div className={`${corner} z-(--z-sticky) rounded-full shadow-raised`}>
-      <LanguageSwitch palette="forest" keepQuery={place === "flow"} />
+      <LanguageSwitch palette="forest" />
     </div>
   );
 }

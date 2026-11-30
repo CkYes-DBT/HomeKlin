@@ -2,7 +2,7 @@
 
 import { ArrowRight, ChevronDown, CircleAlert, LoaderCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useActionState, useRef, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { openTicket, type SupportFormState } from "@/lib/support/actions";
 
 type TicketFormProps = {
@@ -25,15 +25,23 @@ export function TicketForm({ initialQuestion, orders }: TicketFormProps) {
   const t = useTranslations("SupportTicketForm");
   const locale = useLocale();
   const [state, formAction, pending] = useActionState<SupportFormState, FormData>(openTicket, null);
-  const [question, setQuestion] = useState(initialQuestion.slice(0, maxLength));
+  // Empty on the server: while hydrating, React puts a textarea's server-rendered text back over anything
+  // typed before then (QA 2026-11-29, LNJ_120).
+  const [question, setQuestion] = useState("");
   const [tooShort, setTooShort] = useState(false);
+  // Offline, nothing is sent and the page stays as it is, with what was typed (QA 2026-11-29, LNJ_070).
+  const [offline, setOffline] = useState(false);
   // Counts the sends, so the same refusal twice is announced twice.
   const [sends, setSends] = useState(0);
   const field = useRef<HTMLTextAreaElement>(null);
+  // Once the page is ready: what was typed meanwhile, or else the search words.
+  useEffect(() => {
+    setQuestion(field.current?.value || initialQuestion.slice(0, maxLength));
+  }, [initialQuestion]);
 
   const serverError = state?.formError && !pending ? t(`errors.${state.formError}`) : null;
   const questionError = tooShort ? t("tooShort") : state?.formError === "questionInvalid" && !pending ? serverError : null;
-  const formError = questionError ? null : serverError;
+  const formError = offline ? t("offline") : questionError ? null : serverError;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,6 +53,8 @@ export function TicketForm({ initialQuestion, orders }: TicketFormProps) {
       return;
     }
     setTooShort(false);
+    setOffline(!navigator.onLine);
+    if (!navigator.onLine) return;
     const data = new FormData(event.currentTarget);
     startTransition(() => formAction(data));
   }

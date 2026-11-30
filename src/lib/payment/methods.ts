@@ -45,6 +45,23 @@ export function readPaymentDetails(value: unknown): PaymentDetails | null {
   return null;
 }
 
+const simulator = "https://simulator.sandbox.midtrans.com";
+const bankSimulatorPages: Record<Bank, string> = {
+  bca: "/bca/va/index",
+  mandiri: "/openapi/va/index?bank=mandiri",
+  bni: "/bni/va/index",
+  bri: "/openapi/va/index",
+};
+
+/**
+ * The Sandbox simulator page for the way the customer is paying, so the link opens the right form at once.
+ * A card has none: it is checked on Midtrans' own 3DS page.
+ * Source: https://docs.midtrans.com/docs/testing-payment-on-sandbox
+ */
+export function simulatorAddress(details: Exclude<PaymentDetails, { method: "card" }>): string {
+  return `${simulator}${details.method === "qris" ? "/v2/qris/index" : bankSimulatorPages[details.bank]}`;
+}
+
 /** Midtrans' address rule, shared with the charge: only Midtrans' own pages are ever shown or opened. */
 export function isMidtransAddress(value: string): boolean {
   return addresses.test(value);

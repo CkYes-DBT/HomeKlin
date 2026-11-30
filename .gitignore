@@ -19,8 +19,10 @@
 # Playwright sign-in states (they hold session tokens)
 /e2e/.auth/
 
-# Claude Code agent worktrees
-/.claude/worktrees/
+# Claude Code and agent files (kept on each laptop, not pushed)
+/.claude/
+/CLAUDE.md
+/AGENTS.md
 
 # next.js
 /.next/

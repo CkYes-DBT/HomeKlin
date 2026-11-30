@@ -26,7 +26,8 @@ export type OwnerFailureKey =
   | "adminNotFound"
   | "unavailable";
 
-export type OwnerActionState = { ok?: true; formError?: OwnerFailureKey } | null;
+/** invalid: every refused field of a form, when there is more than one (formError is the first). */
+export type OwnerActionState = { ok?: true; formError?: OwnerFailureKey; invalid?: OwnerFailureKey[] } | null;
 
 const refusals: Record<string, OwnerFailureKey> = {
   not_owner: "notAllowed",
@@ -87,8 +88,12 @@ export async function createAdmin(_previous: OwnerActionState, formData: FormDat
     password: value(formData, "password") ?? "",
   });
   if (!parsed.success) {
-    const field = parsed.error.issues[0]?.path[0];
-    return { formError: field === "email" ? "emailInvalid" : field === "password" ? "passwordInvalid" : "nameInvalid" };
+    // Every field that is wrong is said at once, not one per try (QA 2026-11-29, OWN_110).
+    const keys = parsed.error.issues.map((issue): OwnerFailureKey =>
+      issue.path[0] === "email" ? "emailInvalid" : issue.path[0] === "password" ? "passwordInvalid" : "nameInvalid",
+    );
+    const invalid = [...new Set(keys)];
+    return invalid.length > 1 ? { formError: invalid[0], invalid } : { formError: invalid[0] };
   }
 
   const server = createSupabaseServiceClient();

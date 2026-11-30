@@ -3,6 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { Notice } from "@/components/admin/notice";
+import { Pagination } from "@/components/back-office/pagination";
 import { jakartaDayOf } from "@/components/customer/booking-query";
 import { getSlotLabels, type SlotLabels } from "@/components/customer/slot-labels";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -14,6 +15,7 @@ import { recordingLink, RecordingLinkError, type RecordingLink } from "@/lib/rec
 import { listLiveStreams, StreamError, type LiveStream } from "@/lib/stream/streams";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { pageQuery, paginate, parsePage } from "@/lib/paging";
 import { AgencyRecordingPlayer } from "./agency-recording-player";
 import { LiveTile } from "./live-tile";
 import { backOfficeRecordingState, type BackOfficeRecordingState } from "./recording-state";
@@ -32,7 +34,8 @@ const stateIcons: Record<BackOfficeRecordingState, { Icon: LucideIcon; tone: str
 };
 
 // "Rekaman" (T29): the live streams of the agency's own cleaners (tiles, status polled every 10 s), and
-// its finished jobs with their recordings: kept until when (with "Putar"), deleted after 7 days, or none.
+// its finished jobs with their recordings: kept until when (with "Putar"), deleted after 7 days, or none,
+// a page at a time (?page=).
 // ?recording=<id> opens the player above the list; its link is made here on the server only after the
 // database said this agency may see that recording (recordingLink), so another agency's id answers
 // "not found" like an id that does not exist. Everything is read with the agency's own session.
@@ -65,6 +68,7 @@ export async function RecordingsContent({ searchParams }: { searchParams: Promis
     .sort((a, b) => Date.parse(b.completedAt ?? "") - Date.parse(a.completedAt ?? ""))
     .map((job) => ({ ...job, state: backOfficeRecordingState(job, now.getTime()) }));
 
+  const list = paginate(finished, parsePage(params.page));
   const requested = typeof params.recording === "string" && uuidPattern.test(params.recording) ? params.recording.toLowerCase() : null;
   const playingJob = requested ? finished.find((job) => job.recordingId === requested) : undefined;
   const playerTitle = playingJob
@@ -105,7 +109,7 @@ export async function RecordingsContent({ searchParams }: { searchParams: Promis
             <h2 id="player-title" className="font-display text-lg font-semibold text-ink">
               {playerTitle}
             </h2>
-            <Link href="/agency/recordings" className={secondaryButton}>
+            <Link href={{ pathname: "/agency/recordings", query: pageQuery(list.page) }} className={secondaryButton}>
               <X className="size-4 shrink-0" aria-hidden="true" />
               {t("close")}
             </Link>
@@ -154,7 +158,7 @@ export async function RecordingsContent({ searchParams }: { searchParams: Promis
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {finished.map((job) => {
+                {list.rows.map((job) => {
                   const at = job.completedAt ?? job.endsAt;
                   const service = serviceName(job.serviceId) ?? t("serviceFallback");
                   const cleaner = <span className={job.cleanerName ? "text-ink" : "text-ink-muted"}>{job.cleanerName ?? t("noCleaner")}</span>;
@@ -183,7 +187,7 @@ export async function RecordingsContent({ searchParams }: { searchParams: Promis
                           </span>
                         ) : (
                           <Link
-                            href={{ pathname: "/agency/recordings", query: { recording: job.recordingId } }}
+                            href={{ pathname: "/agency/recordings", query: { ...pageQuery(list.page), recording: job.recordingId } }}
                             aria-label={t("playFor", { service, day: day(at) })}
                             className={secondaryButton}
                           >
@@ -217,6 +221,7 @@ export async function RecordingsContent({ searchParams }: { searchParams: Promis
             </table>
           </div>
         )}
+        <Pagination pathname="/agency/recordings" page={list.page} pages={list.pages} />
       </section>
     </ClientMessages>
   );

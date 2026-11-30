@@ -248,9 +248,9 @@ test.describe("with an order of each status", () => {
     await expect(rowOf(page, groups[0].ids[0])).toBeVisible();
 
     await expect(filterLink(page, "Semua")).toHaveAttribute("aria-current", "page");
-    await filterLink(page, "Tidak jadi").click();
+    await filterLink(page, "Tidak terlaksana").click();
     await expect(page).toHaveURL(`/orders?filter=tidak-jadi&bulan=${months[0]}`);
-    await expect(filterLink(page, "Tidak jadi")).toHaveAttribute("aria-current", "page");
+    await expect(filterLink(page, "Tidak terlaksana")).toHaveAttribute("aria-current", "page");
     // All three are "not done" (failed, cancelled, and a window that passed unused): the same months.
     await expect.poll(() => historyHrefs(page)).toEqual(orderHrefs(groups[0].ids));
     await filterLink(page, "Selesai").click();
@@ -259,7 +259,7 @@ test.describe("with an order of each status", () => {
 
     // Back from an order, the same filter and month are open. The filter opens the latest month: the failed
     // order's own month is chosen when it is another one.
-    await filterLink(page, "Tidak jadi").click();
+    await filterLink(page, "Tidak terlaksana").click();
     const failedMonth = jakartaMonth(windowOf("failed").startsAt);
     if (failedMonth !== months[0]) await page.getByLabel("Pilih bulan").selectOption(failedMonth);
     await rowOf(page, ids.failed).click();

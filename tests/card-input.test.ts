@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatCardNumber, formatExpiry, parseCard } from "@/components/customer/card-input";
-import { isMidtransAddress, readPaymentDetails } from "@/lib/payment/methods";
+import { isMidtransAddress, readPaymentDetails, simulatorAddress } from "@/lib/payment/methods";
 
 // The card fields of the payment step (src/components/customer/card-input.ts) and the reading of the
 // payment details a page shows (src/lib/payment/methods.ts). The card number only ever lives in the
@@ -43,6 +43,18 @@ describe("parseCard", () => {
     expect(parseCard({ ...good, expiry: "00/28" })).toBeNull();
     expect(parseCard({ ...good, cvv: "12" })).toBeNull();
     expect(parseCard({ ...good, cvv: "12a" })).toBeNull();
+  });
+});
+
+describe("simulatorAddress", () => {
+  const page = "https://simulator.sandbox.midtrans.com";
+
+  it("opens the Sandbox form of the way being paid, not the simulator's front page", () => {
+    expect(simulatorAddress({ method: "qris", qrUrl: "https://api.sandbox.midtrans.com/v2/qris/a/qr-code", expiresAt: null })).toBe(`${page}/v2/qris/index`);
+    expect(simulatorAddress({ method: "bank", bank: "bca", expiresAt: null })).toBe(`${page}/bca/va/index`);
+    expect(simulatorAddress({ method: "bank", bank: "bni", expiresAt: null })).toBe(`${page}/bni/va/index`);
+    expect(simulatorAddress({ method: "bank", bank: "bri", expiresAt: null })).toBe(`${page}/openapi/va/index`);
+    expect(simulatorAddress({ method: "bank", bank: "mandiri", expiresAt: null })).toBe(`${page}/openapi/va/index?bank=mandiri`);
   });
 });
 

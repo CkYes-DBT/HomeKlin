@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FlowEntryTracker } from "@/components/shell/flow-entry-tracker";
+import { OfflineGuard } from "@/components/shell/offline-guard";
 import { ClientMessages } from "@/i18n/client-messages";
 import { routing } from "@/i18n/routing";
 import { appFontVariables } from "../fonts";
@@ -42,6 +43,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="flex min-h-full flex-col bg-canvas font-sans text-ink">
         <ClientMessages>
           {children}
+          <OfflineGuard />
           {/* Remembers where the customer entered the booking flow from, for its "Kembali" (empty). */}
           <Suspense fallback={null}>
             <FlowEntryTracker />

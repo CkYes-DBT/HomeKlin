@@ -10,6 +10,21 @@
   "SkipLink": {
     "label": "Skip to main content"
   },
+  "ErrorPage": {
+    "title": "This page cannot be shown yet",
+    "body": "Check your internet connection, then try again. Anything not sent yet has to be sent again.",
+    "retry": "Try again",
+    "home": "Go to the home page"
+  },
+  "Pagination": {
+    "label": "List pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page, number} of {pages, number}"
+  },
+  "Offline": {
+    "stay": "There is no internet connection. You stay on this page; try again once you are connected."
+  },
   "NotFound": {
     "title": "Page not found",
     "body": "This address does not exist on HomeKlin. Check the link, or start again from the home page.",
@@ -103,6 +118,7 @@
     "lead": "Choose a service and a time in your area, pay upfront, then watch your HomeKlin cleaner work from your phone.",
     "cta": "Book now",
     "prices": "See prices",
+    "haveAccount": "Already have an account?",
     "photoAlt": "A cleaner wiping a kitchen counter"
   },
   "HeroJobCard": {
@@ -352,6 +368,7 @@
     }
   },
   "SupportTicketForm": {
+    "offline": "There is no internet connection, so the message was not sent. What you typed is still here; try again once you are connected.",
     "question": "Your question",
     "questionHint": "Say briefly what you need, in 5 to 1,000 characters.",
     "tooShort": "Write your question, at least 5 characters.",
@@ -400,6 +417,7 @@
       "reload": "Reload"
     },
     "composer": {
+      "offline": "There is no internet connection, so the message was not sent. Try again once you are connected.",
       "labelCustomer": "Write a message",
       "labelAdmin": "Write a reply",
       "sendCustomer": "Send",
@@ -577,6 +595,8 @@
     "errorTitle": "Your order could not be shown",
     "errorBody": "Something went wrong while reading your order. Reload the page to try again.",
     "retry": "Reload",
+    "detailsLeadAwaiting": "The job's time has passed and the cleaner has not checked out. Contact support if something needs checking.",
+    "detailsLeadMissed": "The booked time passed without a cleaner checking in, so this job did not take place.",
     "detailsLeadCompleted": "This job is done.",
     "paidWith": "{method}, {price}",
     "helpLabel": "Help",
@@ -934,6 +954,7 @@
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
     "thisWeek": "This week, {from} to {to}",
+    "daySummary": "{windows, plural, one {# slot} other {# slots}}, {booked, number} of {capacity, number} places booked",
     "weekSummary": "{count, plural, =0 {No slots yet} one {# slot} other {# slots}}",
     "emptyTitle": "No slots this week yet",
     "emptyBody": "Add a slot with the form beside this list. Customers see it straight away as an arrival time they can choose.",
@@ -2214,6 +2235,10 @@
     "role": "HomeKlin cleaner",
     "photoAlt": "Photo of {name}",
     "unassignedName": "We are assigning your cleaner",
+    "headlineAwaiting": "Waiting to be confirmed as done",
+    "headlineMissed": "This order did not take place",
+    "missedName": "No cleaner",
+    "missedBody": "The booked time has passed. Contact support if you need a new time.",
     "unassignedBody": "Their name and photo appear here once assigned.",
     "checkedInFact": "Checked in at your address at {time} WIB",
     "liveFact": "You can watch it live from this page",
@@ -2237,6 +2262,7 @@
       "upcoming": "Next:"
     },
     "steps": {
+      "awaiting": "Awaiting completion",
       "ordered": {
         "done": "Ordered",
         "current": "Ordered",
@@ -2280,6 +2306,7 @@
     },
     "closedBody": "This order can no longer be paid. Choose a new time to book.",
     "bookAgain": "Book again",
+    "sandboxBodyNoCard": "Finish it with the Midtrans simulator.",
     "sandboxBody": "Finish it with the Midtrans simulator or a test card.",
     "orderLabel": "Your order",
     "orderTitle": "Your order",
@@ -2327,6 +2354,7 @@
     },
     "pending": "Processing the payment",
     "errors": {
+      "offline": "There is no internet connection, so the payment has not started. Try again once you are connected.",
       "cardFields": "Fill in the card number, expiry date and CVV correctly.",
       "cardInvalid": "The card was not accepted. Check the number, expiry date and CVV.",
       "cardUnavailable": "Paying by card is not available right now. Choose another way or try again later.",
@@ -2472,7 +2500,7 @@
     "filters": {
       "all": "All",
       "done": "Done",
-      "notDone": "Did not go ahead"
+      "notDone": "Did not take place"
     },
     "rowLine": "{code} · {start}-{end} WIB",
     "emptyTitle": "No order history yet",
@@ -2485,6 +2513,7 @@
     "newerMonth": "Next month"
   },
   "SupportGuestForm": {
+    "offline": "There is no internet connection, so the message was not sent. What you typed is still here; try again once you are connected.",
     "name": "Your name",
     "email": "Email (optional)",
     "emailHint": "Add it if you would like to hear back by email too.",

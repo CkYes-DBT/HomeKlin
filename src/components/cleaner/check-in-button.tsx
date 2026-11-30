@@ -2,13 +2,13 @@
 
 import { CircleAlert, LoaderCircle, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { checkIn, type JobActionState } from "@/lib/jobs/actions";
 
 type CheckInButtonProps = {
   orderId: string;
   /** Called once the server has recorded the check-in. */
-  onCheckedIn: () => void;
+  onSend: () => void;
 };
 
 type LocationProblem = "denied" | "unavailable";
@@ -24,7 +24,7 @@ const locationOptions: PositionOptions = { enableHighAccuracy: true, timeout: 15
 // action on the job page until check-in (markdown/design.md, Cleaner app).
 // Sources: https://developer.mozilla.org/docs/Web/API/Geolocation/getCurrentPosition and
 // https://react.dev/reference/react/useActionState (calling the action from a transition)
-export function CheckInButton({ orderId, onCheckedIn }: CheckInButtonProps) {
+export function CheckInButton({ orderId, onSend }: CheckInButtonProps) {
   const t = useTranslations("CleanerJobActions");
   const [state, action, recording] = useActionState(checkIn, null);
   const [locating, setLocating] = useState(false);
@@ -33,10 +33,6 @@ export function CheckInButton({ orderId, onCheckedIn }: CheckInButtonProps) {
   const [seen, setSeen] = useState<JobActionState>(null);
   const busy = locating || recording;
   const errorId = `check-in-${orderId}-error`;
-
-  useEffect(() => {
-    if (state?.ok) onCheckedIn();
-  }, [state, onCheckedIn]);
 
   function start() {
     if (busy) return;
@@ -55,6 +51,9 @@ export function CheckInButton({ orderId, onCheckedIn }: CheckInButtonProps) {
         form.set("lat", String(position.coords.latitude));
         form.set("lng", String(position.coords.longitude));
         form.set("accuracy", String(position.coords.accuracy));
+        // Said before sending: the server's answer redraws the page without this button in the same
+        // step, so there is no later moment to say it (QA 2026-11-29, LNJ_105).
+        onSend();
         startTransition(() => action(form));
       },
       (error) => {
