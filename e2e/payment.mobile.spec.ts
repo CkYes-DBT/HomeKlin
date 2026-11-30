@@ -108,6 +108,7 @@ test.describe("as a signed-in customer", () => {
       await payButton(page).click();
       await expect(page.getByRole("heading", { name: "Scan kode QR untuk membayar" })).toBeVisible({ timeout: paymentWait });
       await expect(page.getByRole("img", { name: "Kode QRIS untuk membayar pesanan ini" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Buka simulator Midtrans" })).toHaveAttribute("href", "https://simulator.sandbox.midtrans.com/v2/qris/index");
       await expect(page).toHaveURL(new RegExp(`/orders/pay\\?order=${orderId}`));
       let state = await payment(orderId);
       expect(state).toMatchObject({ status: "pending_payment", payment_attempt: 1, payment_details: { method: "qris" } });
@@ -135,7 +136,7 @@ test.describe("as a signed-in customer", () => {
       const number = state.payment_details?.vaNumber ?? "";
       expect(number).toMatch(/^\d{10,}$/);
       await expect(page.getByText(number, { exact: true })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Buka simulator Midtrans" })).toHaveAttribute("href", /simulator\.sandbox\.midtrans\.com/);
+      await expect(page.getByRole("link", { name: "Buka simulator Midtrans" })).toHaveAttribute("href", "https://simulator.sandbox.midtrans.com/bni/va/index");
 
       // The cancellation of the QRIS charge (attempt 1) arrives late: the order keeps waiting.
       const late = await notify(request, await notification(orderId, "cancel", "200", undefined, `${orderId}_1`));
