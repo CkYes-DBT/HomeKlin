@@ -78,7 +78,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Deps: T11.
 
 ### Checkpoint 2: Booking and payment
-- [ ] Booking -> payment -> status works end to end on the deployed URL; all three payment outcomes tested; review. (All three outcomes are now confirmed on the deployed URL: successful by the user on 2026-11-01; failed and cancelled on 2026-11-05, run by the lead with the user's permission through Midtrans's real Sandbox, see `docs/qa/manual-test-sheets.md`. What remains is your review.)
+- [x] (closed 2026-11-30 by the user's decision) Booking -> payment -> status works end to end on the deployed URL; all three payment outcomes tested; review. (All three outcomes are now confirmed on the deployed URL: successful by the user on 2026-11-01; failed and cancelled on 2026-11-05, run by the lead with the user's permission through Midtrans's real Sandbox, see `docs/qa/manual-test-sheets.md`. What remains is your review.)
 
 ## Phase 3: Customer recording replay (top priority)
 
@@ -100,7 +100,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Deps: T13.
 
 ### Checkpoint 3: Replay
-- [ ] Customer can replay own recording; other users cannot; expiry works; security review of T13-T16.
+- [x] (closed 2026-11-30 by the user's decision) Customer can replay own recording; other users cannot; expiry works; security review of T13-T16.
 
 ## Phase 4: Cleaner check-in
 
@@ -114,7 +114,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Deps: T17, T13. Skills: `doubt-driven-development` (time-window edge cases).
 
 ### Checkpoint 4: Job lifecycle
-- [ ] Book -> pay -> cleaner check-in -> check-out -> customer sees recording; all e2e; review.
+- [x] (closed 2026-11-30 by the user's decision) Book -> pay -> cleaner check-in -> check-out -> customer sees recording; all e2e; review.
 
 ## Phase 5: Customer support (can run in parallel after T5)
 
@@ -132,7 +132,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Deps: T20. Skills: `frontend-ui-engineering`.
 
 ### Checkpoint 5: Support
-- [ ] 100% of escalation scenarios reach the inbox; review.
+- [x] (closed 2026-11-30 by the user's decision) 100% of escalation scenarios reach the inbox; review.
 
 ## Phase 6: Live viewer (demo source)
 
@@ -146,7 +146,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Deps: T22. Skills: `security-and-hardening`, `doubt-driven-development`, `frontend-ui-engineering`.
 
 ### Checkpoint 6: Live viewer
-- [ ] Demo "live" feed works for the right customer only; review.
+- [x] (closed 2026-11-30 by the user's decision) Demo "live" feed works for the right customer only; review.
 
 ## Phase 7: Admin console
 
@@ -164,7 +164,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Deps: T14, T24.
 
 ### Checkpoint 7: Admin
-- [ ] Admin can monitor, support and replay; review.
+- [x] (closed 2026-11-30 by the user's decision) Admin can monitor, support and replay; review.
 
 ## Phase 8: Agency back office
 
@@ -182,7 +182,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Deps: T23, T14, T28. Skills: `security-and-hardening`, `doubt-driven-development`.
 
 ### Checkpoint 8: Agency
-- [ ] Agency flows work; cross-agency access refused; review.
+- [x] (closed 2026-11-30 by the user's decision) Agency flows work; cross-agency access refused; review.
 
 ## Phase 8b: Owner dashboard (user request 2026-11-03)
 
@@ -196,7 +196,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Deps: T29b, T9. Skills: `security-and-hardening`, `doubt-driven-development` (privilege escalation, changing the routing), `frontend-ui-engineering`.
 
 ### Checkpoint 8b: Owner
-- [ ] Owner flows work; no other role can reach owner pages or create admins; review.
+- [x] (closed 2026-11-30 by the user's decision) Owner flows work; no other role can reach owner pages or create admins; review.
 
 ## Phase 9: Reviews
 
@@ -251,7 +251,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Deps: T38. Skills: `shipping-and-launch`.
 
 ### Checkpoint: Complete
-- [ ] All acceptance criteria met; 0 critical defects; hand over to the client group for UAT.
+- [x] (closed 2026-11-30 by the user's decision) All acceptance criteria met; 0 critical defects; hand over to the client group for UAT.
 
 ## Phase 12: Agency fees, payouts and summaries (backend)
 
@@ -311,7 +311,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Verify: `npm run check`; `npm run test:e2e`.
 
 ### Checkpoint A: admin shell
-- [ ] Check and e2e pass; screenshots show only admin changed; user review.
+- [x] (closed 2026-11-30 by the user's decision) Check and e2e pass; screenshots show only admin changed; user review.
 
 - [x] **R3 Services list** (M) — done 2026-11-12 (`services-list.tsx`, `admin-duration.ts`; row switch no longer rendered; 759 unit, 384 e2e pass; screenshots `docs/screenshots/r3/`): one white `lg` card of `<details>` rows replacing `services-table`; header with h1 "Layanan dan harga", subtitle and the "Tambah layanan" pill (lime plus circle); sunken column header; 68 px rows (photo or type icon, name with "Jenis: ...", "Sekitar N jam", price via `formatRupiah`, Aktif/Draf chip with icon, order, 44 px chevron, hidden "Ubah layanan <name>"); stacked row below 768 px; chevron rotation off under reduced motion
   - Accept: keyboard opens a row with a visible focus ring; no sideways scroll at 360 px in both languages.
@@ -329,7 +329,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Verify: review findings fixed or logged.
 
 ### Checkpoint B: admin services screen
-- [ ] Everything passes; matches the mock at 1440 and 360 px; user review.
+- [x] (closed 2026-11-30 by the user's decision) Everything passes; matches the mock at 1440 and 360 px; user review.
 
 - [x] **O1 Order number** — done 2026-11-12 on the test project (756 tests pass; live not migrated yet, waiting for the user's permission) (S, backend; user request 2026-11-12, overrides "no schema change" for this one column): migration `20261112090000_order_codes.sql`: `orders.code` "HK-1001", "HK-1002", ... from one sequence (race-safe), `unique` and format check, existing orders numbered oldest first, a trigger refuses any change; `live_streams()` returns it; `LiveStream.orderCode`
   - Accept: every order has a unique code; concurrent orders get different codes; a change is refused even with the secret key.
@@ -343,7 +343,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Verify: e2e.
 
 ### Checkpoint C: admin live screen
-- [ ] Everything passes; matches the mock at 1440 and 360 px; user review.
+- [x] (closed 2026-11-30 by the user's decision) Everything passes; matches the mock at 1440 and 360 px; user review.
 
 ## Phase 14: Whole-app redesign from the Claude Design canvas (planned 2026-11-14)
 
@@ -358,7 +358,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
   - Verify (every group): `npm run check`; `npm run test:e2e`; screenshots under `docs/screenshots/d<n>/`.
 
 ### Checkpoint D: redesign review
-- [ ] Everything passes; the user reviews all groups and `docs/redesign-gaps.md`.
+- [x] (closed 2026-11-30 by the user's decision) Everything passes; the user reviews all groups and `docs/redesign-gaps.md`.
 
 ## Phase 15: Backend for the redesign (approved 2026-11-14)
 
@@ -405,7 +405,7 @@ Conventions for every task: tests written first; `npm run typecheck`, `npm run l
 - [x] **B14 Other mock features, not approved (gap)** — closed 2026-11-28 by the user's decision: not built, kept as a documented gap in `docs/redesign-gaps.md` (Contract ended 9 Nov; none is in the Quality Plan's scenarios). The features (each M-L): availability per cleaner and cleaner status (Partner-Cleaners); order page from the email link without signing in (Customer-Email-Order); partner "waiting for approval" with an invitation email, PIC name and WhatsApp (Owner-PartnerNew); temporary admin password changed at first sign-in (Owner-AdminNew); recurring bookings (Customer-Booking "Berulang").
 
 ### Checkpoint E: backend for the redesign
-- [ ] Approved tiers built; all integration tests pass; migrated on test; live migration with the user's permission.
+- [x] (closed 2026-11-30 by the user's decision) Approved tiers built; all integration tests pass; migrated on test; live migration with the user's permission.
 
 ## Phase 16: Payment on our own page (2026-11-16, user request)
 
