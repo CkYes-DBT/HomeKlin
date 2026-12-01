@@ -1940,6 +1940,7 @@
   },
   "AuthShell": {
     "homeLink": "HomeKlin, home page",
+    "backToServices": "Back to choosing a service",
     "back": "Back to the home page",
     "panelLabel": "About HomeKlin",
     "tagline": "One door to <accent>every</accent> HomeKlin account",
@@ -2053,6 +2054,7 @@
   },
   "AdminOrderPage": {
     "title": "Order details",
+    "backToTicket": "Back to the ticket",
     "back": "Back to live monitoring",
     "subtitle": "Order {code}, {day}, {window}",
     "openChat": "Open customer chat",

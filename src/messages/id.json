@@ -1940,6 +1940,7 @@
   },
   "AuthShell": {
     "homeLink": "HomeKlin, halaman depan",
+    "backToServices": "Kembali ke pilihan layanan",
     "back": "Kembali ke beranda",
     "panelLabel": "Tentang HomeKlin",
     "tagline": "Satu pintu untuk <accent>semua</accent> akun HomeKlin",
@@ -2053,6 +2054,7 @@
   },
   "AdminOrderPage": {
     "title": "Detail pesanan",
+    "backToTicket": "Kembali ke tiket",
     "back": "Kembali ke pemantauan langsung",
     "subtitle": "Pesanan {code}, {day}, {window}",
     "openChat": "Buka obrolan pelanggan",

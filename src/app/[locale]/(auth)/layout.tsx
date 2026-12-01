@@ -1,7 +1,8 @@
-import { ArrowLeft, Clock, MessageCircle, Video, type LucideIcon } from "lucide-react";
+import { Clock, MessageCircle, Video, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { forestFontVariables } from "@/app/fonts-forest";
+import { AuthBack, AuthBackLink } from "@/components/auth/auth-back-link";
 import { Wordmark } from "@/components/brand/wordmark";
 import { LanguageSwitch } from "@/components/shell/language-switch";
 import { SkipLink } from "@/components/shell/skip-link";
@@ -19,6 +20,12 @@ import { Link } from "@/i18n/navigation";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   const t = useTranslations("AuthShell");
   const tagline = t.rich("tagline", { accent: (chunks) => <span className="serif-accent">{chunks}</span> });
+  // Where it leads depends on the address (?next=), known only at request time, so it streams in.
+  const back = (className: string) => (
+    <Suspense fallback={<AuthBack href="/" label={t("back")} className={className} />}>
+      <AuthBackLink home={t("back")} services={t("backToServices")} className={className} />
+    </Suspense>
+  );
   const features: { Icon: LucideIcon; label: string }[] = [
     { Icon: Video, label: t("featureLive") },
     { Icon: Clock, label: t("featureRecordings") },
@@ -60,7 +67,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <Link href="/" aria-label={t("homeLink")} className="inline-flex min-h-touch items-center rounded-sm lg:hidden">
               <Wordmark palette="forest" />
             </Link>
-            <BackLink label={t("back")} className="hidden lg:inline-flex" />
+            {back("hidden lg:inline-flex")}
             <LanguageSwitch palette="forest" />
           </header>
           <main
@@ -69,7 +76,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             className="flex flex-1 flex-col gap-5 px-gutter pt-2 pb-8 outline-none lg:justify-center lg:px-14 lg:py-10"
           >
             <div className="flex flex-col gap-5 lg:hidden">
-              <BackLink label={t("back")} className="inline-flex self-start" />
+              {back("inline-flex self-start")}
               <p className="font-display text-headline-sm font-semibold text-ink">
                 <span className="[&>.serif-accent]:text-primary">{tagline}</span>
               </p>
@@ -79,17 +86,5 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </div>
       </div>
     </ClientMessages>
-  );
-}
-
-function BackLink({ label, className }: { label: string; className: string }) {
-  return (
-    <Link
-      href="/"
-      className={`${className} min-h-touch items-center gap-2 rounded-sm font-semibold text-primary underline decoration-1 underline-offset-4 transition-colors duration-150 ease-out-quart hover:decoration-2 active:text-band`}
-    >
-      <ArrowLeft className="size-4.5 shrink-0" aria-hidden="true" />
-      {label}
-    </Link>
   );
 }
