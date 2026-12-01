@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { GateFallback } from "@/components/auth/gate-fallback";
 import { RoleGate } from "@/components/auth/role-gate";
 import { CleanerJobsContent } from "@/components/cleaner/cleaner-jobs-content";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 
@@ -23,6 +24,7 @@ export default function CleanerJobsPage() {
       <PageHeader title={t("title")} description={t("description")} />
       <Suspense fallback={<GateFallback />}>
         <RoleGate roles={["cleaner"]}>
+          <AutoRefresh />
           <CleanerJobsContent />
         </RoleGate>
       </Suspense>

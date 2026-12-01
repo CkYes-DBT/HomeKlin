@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { GateFallback } from "@/components/auth/gate-fallback";
 import { RoleGate } from "@/components/auth/role-gate";
 import { CleanerHomeContent } from "@/components/cleaner/cleaner-home-content";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { PageContainer } from "@/components/ui/page-container";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,6 +20,7 @@ export default function CleanerHomePage() {
     <PageContainer>
       <Suspense fallback={<GateFallback />}>
         <RoleGate roles={["cleaner"]}>
+          <AutoRefresh />
           <CleanerHomeContent />
         </RoleGate>
       </Suspense>
