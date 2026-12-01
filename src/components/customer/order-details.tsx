@@ -13,6 +13,7 @@ import { flowCard, flowCardTitle, flowOutlineButton, flowPrimaryButton, flowText
 import { liveInProgress } from "./live-status";
 import { OrderHero } from "./order-hero";
 import { OrderLive } from "./order-live";
+import { OrderMissed } from "./order-missed";
 import { OrderRecording } from "./order-recording";
 import { BackToHistoryLink } from "./history-memory";
 import { orderStage } from "./order-stage";
@@ -90,6 +91,7 @@ export async function OrderDetails({ order, serviceName, duration, areaName, now
       {paid ? <OrderHero order={order} serviceName={service} arrival={words.arrival(order)} now={now} /> : null}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-6">
         <div className="flex min-w-0 flex-col gap-5">
+          {stage === "missed" ? <OrderMissed orderId={order.id} /> : null}
           {paid || awaitingPayment ? <OrderTimelineCard order={order} /> : null}
           {live ? (
             <div className="overflow-hidden rounded-lg bg-card [&>section]:border-t-0">
