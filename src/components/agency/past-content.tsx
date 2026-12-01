@@ -148,7 +148,7 @@ export async function PastContent({ searchParams }: { searchParams: Promise<Sear
                 const service = serviceName(job.serviceId) ?? t("serviceFallback");
                 const finished = job.completedAt ?? job.endsAt;
                 const day = formatAgencyDate(jakartaDayOf(finished, now).date, locale, "weekday");
-                const detail = { pathname: "/agency/past/job", query: { order: job.id } };
+                const detail = { pathname: "/agency/past/job", query: { order: job.id, ...(recording ? { recording } : {}), ...(query ? { q: query } : {}) } };
                 const feeAmount = formatRupiah(job.agencyFeeIdr, locale);
                 const feeText = job.agencyFeeFinal ? feeAmount : t("feeEstimate", { fee: feeAmount });
                 const cleaner = job.cleanerName ? (

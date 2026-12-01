@@ -165,7 +165,7 @@ export async function IncomingContent({ searchParams }: { searchParams: Promise<
                   const progress = jobProgress(job, now);
                   const urgent = isUrgent(job, now) ? <UrgentPill label={t("urgent", { time: labels.time(orderCutoffAt(job.startsAt)) })} /> : null;
                   const service = serviceName(job.serviceId) ?? t("serviceFallback");
-                  const detail = { pathname: "/agency/orders/job", query: { order: job.id } };
+                  const detail = { pathname: "/agency/orders/job", query: { order: job.id, ...(status === "all" ? { tab: "all" } : {}), ...(query ? { q: query } : {}) } };
                   const where = `${job.orderCode}, ${areaName(job.areaId)}`;
                   const day = labels.day({ date: jakartaDayOf(job.startsAt, now).date, relative: jakartaDayOf(job.startsAt, now).relative });
                   const cleaner = (

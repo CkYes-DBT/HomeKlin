@@ -1,10 +1,11 @@
 import { ArrowLeft, Check, Circle, Info, SearchX, ShieldCheck, VideoOff, type LucideIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Suspense, type ComponentProps } from "react";
+import { Suspense } from "react";
 import { Notice } from "@/components/admin/notice";
 import { jakartaDayOf } from "@/components/customer/booking-query";
 import { getSlotLabels } from "@/components/customer/slot-labels";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BackLink } from "@/components/ui/back-link";
 import { PageHeader } from "@/components/ui/page-header";
 import { ClientMessages } from "@/i18n/client-messages";
 import { Link } from "@/i18n/navigation";
@@ -15,7 +16,7 @@ import { formatRupiah } from "@/lib/format";
 import { jobProgress, JobsError, listAgencyCleaners, listAgencyJobs, type AgencyCleaner, type AgencyJob } from "@/lib/jobs/jobs";
 import { listLiveStreams, StreamError, type LiveStream } from "@/lib/stream/streams";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { formatAgencyDate } from "./agency-views";
+import { formatAgencyDate, parsePastRecording, parseSearch, type IncomingStatus } from "./agency-views";
 import { Initials, JobStatus, Panel, UrgentPill } from "./agency-ui";
 import { isUrgent, orderCutoffAt } from "@/lib/jobs/order-cutoff";
 import { AssignCleaner } from "./assign-cleaner";
@@ -55,13 +56,24 @@ export async function JobDetail({ searchParams, from }: { searchParams: Promise<
   const [t, tOrders, locale, params] = await Promise.all([getTranslations("AgencyJobPage"), getTranslations("AgencyOrdersPage"), getLocale(), searchParams]);
   const requested = typeof params.order === "string" && uuidPattern.test(params.order) ? params.order.toLowerCase() : null;
 
-  const backLink = (href: ComponentProps<typeof Link>["href"] = backHref[from]) => (
-    <Link href={href} className={`${textLink} self-start text-sm`}>
+  // The list as it was left: its search, and the tab "Semua" or the recording filter (2026-12-01).
+  const search = parseSearch(params.q);
+  const recording = parsePastRecording(params.recording);
+  const listHref = (status: IncomingStatus | null) => {
+    const query = new URLSearchParams();
+    if (from === "incoming" && status) query.set("status", status);
+    if (from === "past" && recording) query.set("recording", recording);
+    if (search) query.set("q", search);
+    const text = query.toString();
+    return text ? `${backHref[from]}?${text}` : backHref[from];
+  };
+  const backLink = (href: string) => (
+    <BackLink href={href} className={`${textLink} self-start text-sm`}>
       <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
       {t(`back.${from}`)}
-    </Link>
+    </BackLink>
   );
-  const back = backLink();
+  const back = backLink(listHref(params.tab === "all" ? "all" : null));
 
   let data: Read;
   try {
@@ -107,7 +119,7 @@ export async function JobDetail({ searchParams, from }: { searchParams: Promise<
   const area = areas.find((candidate) => candidate.id === job.areaId)?.name[locale] ?? job.areaId;
   const progress = jobProgress(job, new Date());
   const tab = incomingTab[progress];
-  const backToList = from === "incoming" && tab ? backLink({ pathname: "/agency/orders", query: { status: tab } }) : back;
+  const backToList = from === "incoming" && tab && params.tab !== "all" ? backLink(listHref(tab)) : back;
   const date = formatAgencyDate(jakartaDateOf(job.startsAt), locale, "long");
   const window = labels.window(job);
   const when = t("whenValue", { date, window });
