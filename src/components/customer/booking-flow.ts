@@ -32,11 +32,17 @@ export const emptyFlowMemory: FlowMemory = { exit: null, moves: 0 };
 /** The customer home: step 1's way out when the flow was opened from outside the site. */
 export const flowFallback = "/home";
 
+/** The sign-in pages are a stop on the way, never where the customer came from (2026-12-01). */
+const isSignIn = (href: string) => /^\/(login|signup)\/?([?#]|$)/.test(href);
+
 /** The memory after a move from `from` (null on the first page of the visit) to `to`. */
 export function nextFlowMemory(memory: FlowMemory, from: string | null, to: string): FlowMemory {
-  if (bookingStepOf(to) === null) return emptyFlowMemory;
   if (from === null) return emptyFlowMemory;
-  if (bookingStepOf(from) === null) return { exit: from, moves: 0 };
+  // Signing in halfway keeps the way in: without this, step 1's "Kembali" led to the sign-in page, which
+  // sends a signed-in customer straight on to step 2 again.
+  if (isSignIn(to)) return bookingStepOf(from) === null && !isSignIn(from) ? { exit: from, moves: 0 } : memory;
+  if (bookingStepOf(to) === null) return emptyFlowMemory;
+  if (bookingStepOf(from) === null && !isSignIn(from)) return { exit: from, moves: 0 };
   return { exit: memory.exit, moves: memory.moves + 1 };
 }
 
