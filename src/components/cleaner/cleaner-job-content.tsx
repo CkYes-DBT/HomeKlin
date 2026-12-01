@@ -24,9 +24,9 @@ import { ReadFailed } from "./read-failed";
 // address, the customer with a phone link, the customer's note (B7), whether the customer agreed to the
 // stream and the order number; under it the actions (job-actions.tsx): check-in, then the stream and
 // check-out. A job in progress starts from the stream's state on the server (my_stream_status).
-export async function CleanerJobContent({ code: raw }: { code: string }) {
+export async function CleanerJobContent({ code: raw, fromHome }: { code: string; /** Opened from the home: the way back leads there. */ fromHome: boolean }) {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("CleanerJobPage")]);
-  const back = { href: "/cleaner/jobs", label: t("back") };
+  const back = fromHome ? { href: "/cleaner", label: t("backHome") } : { href: "/cleaner/jobs", label: t("back") };
   const code = parseOrderCode(raw);
 
   let job: CleanerJob | undefined;

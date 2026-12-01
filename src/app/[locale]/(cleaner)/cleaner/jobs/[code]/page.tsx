@@ -25,19 +25,19 @@ type Params = PageProps<"/[locale]/cleaner/jobs/[code]">["params"];
 // Cleaners only (T5): one of the cleaner's jobs (D4, mocks Cleaner-Job and Cleaner-Live) with check-in,
 // the live stream and check-out (T18, T22). The title is the service's name, so everything renders
 // inside the page's own role check. The params are runtime data, so they are read inside <Suspense>.
-export default function CleanerJobPage({ params }: PageProps<"/[locale]/cleaner/jobs/[code]">) {
+export default function CleanerJobPage({ params, searchParams }: PageProps<"/[locale]/cleaner/jobs/[code]">) {
   return (
     <PageContainer>
       <Suspense fallback={<GateFallback />}>
         <RoleGate roles={["cleaner"]}>
-          <JobFromParams params={params} />
+          <JobFromParams params={params} searchParams={searchParams} />
         </RoleGate>
       </Suspense>
     </PageContainer>
   );
 }
 
-async function JobFromParams({ params }: { params: Params }) {
-  const { code } = await params;
-  return <CleanerJobContent code={code} />;
+async function JobFromParams({ params, searchParams }: { params: Params; searchParams: PageProps<"/[locale]/cleaner/jobs/[code]">["searchParams"] }) {
+  const [{ code }, { from }] = await Promise.all([params, searchParams]);
+  return <CleanerJobContent code={code} fromHome={from === "beranda"} />;
 }

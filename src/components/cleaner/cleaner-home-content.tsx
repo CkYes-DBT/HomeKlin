@@ -131,7 +131,7 @@ async function NextJob() {
         {focus.now ? t("nowTitle") : t("nextTitle")}
       </h2>
       <Link
-        href={`/cleaner/jobs/${job.orderCode}`}
+        href={`/cleaner/jobs/${job.orderCode}?from=beranda`}
         className="group flex flex-col gap-2.5 rounded-lg bg-card p-4 inset-ring-2 inset-ring-primary transition-[box-shadow,transform] duration-150 ease-out-quart hover:shadow-card-hover active:scale-[0.99] motion-reduce:active:scale-100"
       >
         <span className={`${pillBase} ${focus.now ? "bg-success-surface text-success" : "bg-primary text-on-primary"}`}>

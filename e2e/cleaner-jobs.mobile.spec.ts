@@ -80,7 +80,7 @@ test("the home shows the next job, which opens its page", async ({ page }) => {
   const next = page.getByRole("region", { name: "Pekerjaan berikutnya" });
   await expect(next).toContainText(windowOf(jobs.open));
   await expect(next).toContainText(address.open);
-  await expect(next.getByRole("link")).toHaveAttribute("href", jobPath(jobs.open));
+  await expect(next.getByRole("link")).toHaveAttribute("href", `${jobPath(jobs.open)}?from=beranda`);
   await expect(next).toContainText("Buka untuk check-in");
 });
 
