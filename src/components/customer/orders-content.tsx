@@ -81,6 +81,7 @@ export async function OrdersContent({ searchParams }: { searchParams: Promise<Se
         areaName={areaName}
         now={now}
         fromHome={splitOrders([order], now).history.length === 0}
+        fromPayment={params.from === "bayar" && order.status === "pending_payment"}
       />
     );
   }

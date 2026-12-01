@@ -87,7 +87,7 @@ export async function PaymentStep({
     </>
   );
   const seeOrder = (
-    <Link href={`/orders?order=${order.id}`} className={`${flowTextLink} mt-3`}>
+    <Link href={`/orders?order=${order.id}${awaiting ? "&from=bayar" : ""}`} className={`${flowTextLink} mt-3`}>
       {t("seeOrder")}
     </Link>
   );
