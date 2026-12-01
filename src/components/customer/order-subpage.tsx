@@ -4,6 +4,7 @@ import { BackLink } from "@/components/ui/back-link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { CustomerOrder } from "@/lib/booking/orders";
 import { formatJakartaTime } from "@/lib/catalog/slots-days";
+import { BackToHistoryLink } from "./history-memory";
 import { flowCard, flowCardTitle, flowPageTitle } from "./flow-styles";
 import { initialsOf } from "./job-progress";
 
@@ -12,15 +13,17 @@ import { initialsOf } from "./job-progress";
 // beside them. The cleaner shows by name and photo (initials without one), never with the agency.
 
 export function OrderSubpageHeader({ back, title, lead }: { back: { href: string; label: string }; title: string; lead: string }) {
+  // The history is left with a month and filter: back to those (./history-memory.tsx).
+  const Back = back.href === "/orders" ? BackToHistoryLink : BackLink;
   return (
     <header className="flex flex-col gap-2">
-      <BackLink
+      <Back
         href={back.href}
         className="inline-flex min-h-touch w-fit items-center gap-1.5 rounded-sm text-sm font-semibold text-primary underline-offset-4 transition-colors duration-150 ease-out-quart hover:underline active:text-band"
       >
         <ChevronLeft className="size-4.5 shrink-0" aria-hidden="true" />
         {back.label}
-      </BackLink>
+      </Back>
       <h1 className={flowPageTitle}>{title}</h1>
       <p className="text-ink-muted md:text-body-lg">{lead}</p>
     </header>

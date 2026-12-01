@@ -33,7 +33,7 @@ function remembered(): string {
   }
 }
 
-export function BackToHistoryLink({ className, children }: { className: string; children: ReactNode }) {
+export function BackToHistoryLink({ className, children }: { href?: string; className: string; children: ReactNode }) {
   const href = useSyncExternalStore(subscribe, remembered, () => "/orders");
   return (
     <BackLink href={href} className={className}>

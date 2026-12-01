@@ -1,7 +1,8 @@
-import { CircleAlert, Play, Trash2, Video } from "lucide-react";
+import { ChevronLeft, CircleAlert, Play, Trash2, Video } from "lucide-react";
 import { unstable_rethrow } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/button-link";
+import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Link } from "@/i18n/navigation";
 import { listMyOrders, type CustomerOrder } from "@/lib/booking/orders";
@@ -10,6 +11,7 @@ import type { Service } from "@/lib/catalog/catalog";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { jakartaDayOf, parseOpenedOrderId } from "./booking-query";
 import { flowCard, flowCardTitle, flowOutlineButton, flowPageTitle } from "./flow-styles";
+import { BackToHistoryLink } from "./history-memory";
 import { originHref, parseOrigin, withOrigin, type OrderOrigin } from "./order-back";
 import { HelpCard } from "./order-details";
 import { OrderRecording } from "./order-recording";
@@ -65,6 +67,17 @@ export async function ReplayContent({ searchParams }: { searchParams: Promise<Se
   if (!selected) {
     return (
       <div className="flex flex-col gap-6">
+        {origin === "home" ? (
+          <BackLink href="/home" className={emptyBack}>
+            <ChevronLeft className="size-4.5 shrink-0" aria-hidden="true" />
+            {tOrders("backToHome")}
+          </BackLink>
+        ) : origin === "history" ? (
+          <BackToHistoryLink className={emptyBack}>
+            <ChevronLeft className="size-4.5 shrink-0" aria-hidden="true" />
+            {tOrders("backToList")}
+          </BackToHistoryLink>
+        ) : null}
         <h1 className={flowPageTitle}>{t("title")}</h1>
         <EmptyState tone="forest" icon={Video} title={t("emptyTitle")}>
           {t("emptyBody")}
@@ -118,6 +131,9 @@ export async function ReplayContent({ searchParams }: { searchParams: Promise<Se
     </div>
   );
 }
+
+const emptyBack =
+  "inline-flex min-h-touch w-fit items-center gap-1.5 rounded-sm text-sm font-semibold text-primary underline-offset-4 transition-colors duration-150 ease-out-quart hover:underline active:text-band";
 
 async function ReplayRow({ item, origin, name, when, now }: { item: ReplayItem; origin: OrderOrigin | null; name: string; when: string; now: Date }) {
   const t = await getTranslations("Replay");
