@@ -110,6 +110,8 @@ Last updated: 2026-11-26 (see "Session 2026-11-26" below for the newest state; t
 
 **2026-12-01, third round (same branch): the way back.** `src/components/ui/back-link.tsx` goes back in the browser when the page before is where it leads, else takes the page's place, so a left page never returns; signing in halfway keeps the way in (step 1 no longer loops to step 2); signing in and ordering replace their page; sign-in leads back to the choice of service; live view and recordings lead back to where they were opened (`?from=`); agency lists keep tab, search and filter; an admin order opened from a ticket leads back to it. No migration. Checks: unit 958; full e2e 562 passed, 5 failed (2 in the new spec, fixed; 3 passed on re-run, of which `language-floating` fails now and then under load), then the related specs 164 passed.
 
+**2026-12-01, weak signal (same branch):** while a stream is weak, its picture is blurred more and less and now and then held while it "loads" (`src/components/stream/`), for the customer, the admin and the agency; a steady blur with reduced motion. The customer's message moved under the picture. Follows the stream's status; the clip itself always arrives whole. Unit 960, related e2e passed.
+
 ## T40–T44 done checklist (2026-11-11)
 - **Migration numbers:** `20261111090000_agency_fees.sql`, `20261111090001_fix_order_fees_rls.sql` (RLS fix: use `my_agency_id()` instead of direct subquery)
 - **Rounding rule:** `round(price_idr * percent / 100.0)` — PostgreSQL `round()` rounds half away from zero (half-up for positive integers)
