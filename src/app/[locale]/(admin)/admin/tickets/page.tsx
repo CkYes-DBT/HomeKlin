@@ -20,7 +20,7 @@ import { TicketChat } from "@/components/support/ticket-chat";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { ClientMessages } from "@/i18n/client-messages";
-import { getPathname, Link } from "@/i18n/navigation";
+import { getPathname } from "@/i18n/navigation";
 import { listAllServices } from "@/lib/catalog/admin";
 import { CatalogError } from "@/lib/catalog/catalog";
 import { JobsError, type AdminJob } from "@/lib/jobs/jobs";
