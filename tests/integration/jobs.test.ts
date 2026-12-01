@@ -199,8 +199,19 @@ describe("the agency's jobs and cleaners", { timeout: 30_000 }, () => {
     expect(byId.get(endedAssigned)?.cleaner_id).toBe(world.users.cleanerA.id);
   });
 
-  it("still assigns a job whose window has started but not ended", async () => {
-    const running = await world.job({ startsAt: at(-minutes(30)), hours: 2, cleaner: null });
+  // 20261202110000_assign_deadline.sql: without a cleaner 1.5 hours before its window, a job has failed.
+  it("refuses a job without a cleaner from 1.5 hours before its window", async () => {
+    const late = await world.job({ startsAt: at(minutes(89)), cleaner: null });
+    const refused = await world.users.agencyA.client.rpc("assign_cleaner", { p_order: late, p_cleaner: world.users.cleanerA2.id });
+    expect(refused.error?.message).toBe("assign_too_late");
+    const inTime = await world.job({ startsAt: at(minutes(95)), hours: 1, cleaner: null });
+    const taken = await world.users.agencyA.client.rpc("assign_cleaner", { p_order: inTime, p_cleaner: world.users.cleanerA2.id });
+    expect(taken.error?.message).not.toBe("assign_too_late"); // it may be cleaner_busy: the other tests share this cleaner
+    await adminClient().from("orders").delete().eq("id", inTime);
+  });
+
+  it("still changes the cleaner of a job whose window has started but not ended", async () => {
+    const running = await world.job({ startsAt: at(-minutes(30)), hours: 2, cleaner: world.users.cleanerA });
     const { data, error } = await world.users.agencyA.client.rpc("assign_cleaner", { p_order: running, p_cleaner: world.users.cleanerA2.id });
     expect(error).toBeNull();
     expect(data).toBe(true);
