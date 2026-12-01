@@ -31,7 +31,7 @@ test.describe("a job under way", () => {
     await page.goto("/support");
     await page.goto("/home");
     await main.getByRole("link", { name: "Tonton langsung" }).click();
-    await expect(page).toHaveURL(new RegExp(`/orders/live\?order=${live.id}`));
+    await expect(page).toHaveURL(`/orders/live?order=${live.id}&from=beranda`);
     await main.getByRole("link", { name: "Kembali ke Beranda" }).click();
     await expect(page).toHaveURL("/home");
 
@@ -78,7 +78,9 @@ test.describe("a visitor who signs in halfway through ordering", () => {
     await page.getByRole("link", { name: "Kembali ke pilihan layanan" }).filter({ visible: true }).click();
     await expect(page).toHaveURL(services);
     await page.evaluate((href) => location.assign(href), next);
-    await page.getByRole("link", { name: /kata sandi/i }).first().click();
+    await expect(page).toHaveURL(/login/);
+    await page.evaluate(() => location.assign(`${location.href}&cara=sandi`));
+    await expect(page).toHaveURL(/cara=sandi/);
     await page.getByLabel("Email").fill(customer.email);
     await page.getByLabel("Kata sandi", { exact: true }).fill(customer.password);
     await page.getByRole("button", { name: "Masuk", exact: true }).click();
