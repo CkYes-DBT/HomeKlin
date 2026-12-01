@@ -38,8 +38,16 @@ export function PaymentWaiting({ details, amountText, changing, onChange }: Prop
   }, [router]);
 
   const expiresAt = "expiresAt" in details ? details.expiresAt : null;
+  // The day too: a payment opened before midnight may be due after it (2026-12-01).
   const until = expiresAt
-    ? new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Jakarta" }).format(new Date(expiresAt))
+    ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "id-ID", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+        timeZone: "Asia/Jakarta",
+      }).format(new Date(expiresAt))
     : null;
 
   return (
