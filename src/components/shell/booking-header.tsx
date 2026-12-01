@@ -29,7 +29,7 @@ export function BookingBackLink() {
     event.preventDefault();
     const action = bookingBack(step, window.location.search, currentFlowMemory());
     if (action.kind === "history") router.back();
-    else router.push(action.href);
+    else router.replace(action.href);
   }
 
   return (

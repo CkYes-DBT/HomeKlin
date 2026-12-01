@@ -1,6 +1,6 @@
+import { BackLink } from "@/components/ui/back-link";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link } from "@/i18n/navigation";
 
 type PageHeaderProps = {
   title: string;
@@ -40,13 +40,13 @@ export function PageHeader({ title, description, size = "default", action, back,
     </div>
   );
   const backLink = back ? (
-    <Link
+    <BackLink
       href={back.href}
       className="inline-flex min-h-touch w-fit items-center gap-1.5 rounded-sm text-sm font-semibold text-primary underline-offset-4 transition-colors duration-150 ease-out-quart hover:underline active:text-band"
     >
       <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
       {back.label}
-    </Link>
+    </BackLink>
   ) : null;
   if (!action) {
     return (

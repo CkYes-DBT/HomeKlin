@@ -32,6 +32,8 @@ function documentHref(): string {
 }
 
 let firstOfDocument = true;
+/** The page was reached with the browser's back or forward: what lies behind it is then unknown. */
+let popped = false;
 
 // Remembers each page the customer opens in this tab (./flow-memory.ts), so the booking flow's
 // "Kembali" on step 1 knows where they came from. Every page has it (the root layout), because the flow
@@ -45,6 +47,13 @@ let firstOfDocument = true;
 export function FlowEntryTracker() {
   const pathname = usePathname();
   const query = useSearchParams().toString();
+  useEffect(() => {
+    const onPop = () => {
+      popped = true;
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   useEffect(() => {
     const href = query ? `${pathname}?${query}` : pathname;
     if (firstOfDocument) {
@@ -61,7 +70,8 @@ export function FlowEntryTracker() {
       }
       return;
     }
-    recordVisit(href, lastVisit());
+    recordVisit(href, lastVisit(), popped);
+    popped = false;
   }, [pathname, query]);
   return null;
 }
