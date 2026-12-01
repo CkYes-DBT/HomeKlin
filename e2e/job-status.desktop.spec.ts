@@ -33,7 +33,8 @@ test.beforeAll(async ({ browser, baseURL }) => {
   world = await createJobWorld("t18d");
   const agency = await world.agency(agencyName);
   const cleaner = await world.cleaner(agency.id, "Uji Petugas Meja");
-  jobs.unassigned = (await world.job({ agencyId: agency.id, cleaner: null, startsIn: 3, address: address.unassigned })).id;
+  // A job without a cleaner fails 1.5 hours before its window (2026-12-01), so this one starts later.
+  jobs.unassigned = (await world.job({ agencyId: agency.id, cleaner: null, startsIn: 300, address: address.unassigned })).id;
   jobs.assigned = (await world.job({ agencyId: agency.id, cleaner, startsIn: 4, address: address.assigned })).id;
   jobs.started = (await world.job({ agencyId: agency.id, cleaner, startsIn: 1, address: address.started, checkedInMinutesAgo: 2 })).id;
   jobs.finished = (await world.job({ agencyId: agency.id, cleaner, startsIn: 2, address: address.finished, completedMinutesAgo: 1 })).id;

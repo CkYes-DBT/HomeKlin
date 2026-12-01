@@ -118,6 +118,10 @@ export async function createOwnerWorld(label: string): Promise<OwnerWorld> {
     const ahead = new Date(Date.now() + 25 * day);
     const startsAt = new Date(Date.UTC(ahead.getUTCFullYear(), ahead.getUTCMonth(), ahead.getUTCDate(), 3, 17));
     const window = { startsAt: startsAt.toISOString(), endsAt: new Date(startsAt.getTime() + 2 * hour).toISOString() };
+    // Only an agency with a cleaner is offered to customers (2026-12-01).
+    const crew = await createTestUser("owner-crew");
+    made.push(crew);
+    await must("the agency's cleaner", admin.from("cleaners").insert({ user_id: crew.id, agency_id: agency.id, full_name: "Uji Petugas" }));
     await must(
       "the agency's free window",
       admin.from("availability_slots").insert({ agency_id: agency.id, area_id: area.id, starts_at: window.startsAt, ends_at: window.endsAt, capacity: 1 }),
