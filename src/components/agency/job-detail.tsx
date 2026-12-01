@@ -8,7 +8,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { BackLink } from "@/components/ui/back-link";
 import { PageHeader } from "@/components/ui/page-header";
 import { ClientMessages } from "@/i18n/client-messages";
-import { Link } from "@/i18n/navigation";
 import { AgencyError, getMyAgency } from "@/lib/agency/agency";
 import { getCatalogServices, getServiceAreas } from "@/lib/catalog/cached";
 import { splitDuration } from "@/lib/catalog/customer-duration";
