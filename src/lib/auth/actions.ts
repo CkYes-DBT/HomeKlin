@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import type { Locale } from "next-intl";
+import { RedirectType } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
 import { isSessionCookieName } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -62,7 +63,7 @@ async function enter(
     await supabase.auth.signOut({ scope: "local" });
     return { formError: "unavailable", values };
   }
-  return redirect({ href: safeNextPath(next, profile.role), locale });
+  return redirect({ href: safeNextPath(next, profile.role), locale }, RedirectType.replace);
 }
 
 /**
@@ -126,7 +127,7 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
     if (data.user?.identities?.length === 0) return { formError: "emailTaken", values };
     return { codeSent: true, values };
   }
-  return redirect({ href: safeNextPath(next, "customer"), locale });
+  return redirect({ href: safeNextPath(next, "customer"), locale }, RedirectType.replace);
 }
 
 /**

@@ -58,13 +58,13 @@ describe("signUp", () => {
       password: "kata-sandi-uji-1",
       options: { data: { full_name: "Nadia Uji" } },
     });
-    expect(redirectMock).toHaveBeenCalledWith({ href: "/orders", locale: "id" });
+    expect(redirectMock).toHaveBeenCalledWith({ href: "/orders", locale: "id" }, "replace");
   });
 
   it("opens the customer home when there is no next page", async () => {
     signUpMock.mockResolvedValue({ data: { user, session: { access_token: "t" } }, error: null });
     await signUp(null, form({ ...newCustomer, locale: "en" }));
-    expect(redirectMock).toHaveBeenCalledWith({ href: "/home", locale: "en" });
+    expect(redirectMock).toHaveBeenCalledWith({ href: "/home", locale: "en" }, "replace");
   });
 
   it("shows the code step when Supabase made the account but gave no session, keeping name and email", async () => {
@@ -145,13 +145,13 @@ describe("confirmSignUp", () => {
     await confirmSignUp(null, form({ email: "Nadia@Example.com", code: "123456", next: "/orders" }));
 
     expect(verifyOtp).toHaveBeenCalledWith({ email: "nadia@example.com", token: "123456", type: "email" });
-    expect(redirectMock).toHaveBeenCalledWith({ href: "/orders", locale: "id" });
+    expect(redirectMock).toHaveBeenCalledWith({ href: "/orders", locale: "id" }, "replace");
   });
 
   it("opens the customer home when there is no next page, in the visitor's language", async () => {
     verifyOtp.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
     await confirmSignUp(null, form({ email: "nadia@example.com", code: "123456", locale: "en" }));
-    expect(redirectMock).toHaveBeenCalledWith({ href: "/home", locale: "en" });
+    expect(redirectMock).toHaveBeenCalledWith({ href: "/home", locale: "en" }, "replace");
   });
 
   it("sets the password typed together with the code, so the password registered first no longer works", async () => {
@@ -194,7 +194,7 @@ describe("confirmSignUp", () => {
   it("does not use a next page that leaves the site", async () => {
     verifyOtp.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
     await confirmSignUp(null, form({ email: "nadia@example.com", code: "123456", next: "https://evil.example/" }));
-    expect(redirectMock).toHaveBeenCalledWith({ href: "/home", locale: "id" });
+    expect(redirectMock).toHaveBeenCalledWith({ href: "/home", locale: "id" }, "replace");
   });
 
   it("stays on the code step with a wrong code", async () => {

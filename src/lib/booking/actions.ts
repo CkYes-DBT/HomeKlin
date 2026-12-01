@@ -1,6 +1,7 @@
 "use server";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { RedirectType } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
 import { claimCustomerAccount } from "@/lib/auth/code-session";
 import { authorize } from "@/lib/auth/dal";
@@ -120,7 +121,8 @@ async function book(
   if (email) {
     await emailConfirmation(supabase, email, placed.order_id, { ...order, endsAt: placed.ends_at, priceIdr: placed.price_idr });
   }
-  return redirect({ href: paymentStepHref(placed.order_id), locale: order.locale });
+  // In place of the form: going back from the payment must not offer to order the same thing again.
+  return redirect({ href: paymentStepHref(placed.order_id), locale: order.locale }, RedirectType.replace);
 }
 
 /** A signed-in customer orders. */

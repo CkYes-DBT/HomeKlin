@@ -62,14 +62,14 @@ describe("verifyLoginCode", () => {
     await verifyLoginCode(null, form({ email: "nadia@example.com", code: "123456", next: "/orders" }));
 
     expect(verifyOtp).toHaveBeenCalledWith({ email: "nadia@example.com", token: "123456", type: "email" });
-    expect(redirectMock).toHaveBeenCalledWith({ href: "/orders", locale: "id" });
+    expect(redirectMock).toHaveBeenCalledWith({ href: "/orders", locale: "id" }, "replace");
   });
 
   it("sends staff who sign in by code to their own home", async () => {
     profile = { role: "admin" };
     verifyOtp.mockResolvedValue({ data: { user: { id: "u2" } }, error: null });
     await verifyLoginCode(null, form({ email: "admin@example.com", code: "123456" }));
-    expect(redirectMock).toHaveBeenCalledWith({ href: "/admin/monitor", locale: "id" });
+    expect(redirectMock).toHaveBeenCalledWith({ href: "/admin/monitor", locale: "id" }, "replace");
   });
 
   it("refuses a wrong or malformed code and stays on the code step", async () => {
