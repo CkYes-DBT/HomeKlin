@@ -1,5 +1,6 @@
 import type { AgencySlot } from "@/lib/agency/agency";
 import { jobProgress, type AgencyJob } from "@/lib/jobs/jobs";
+import { isUrgent } from "@/lib/jobs/order-cutoff";
 import { VALID_DAYS, type ValidDays } from "@/lib/payouts/schemas";
 import { backOfficeRecordingState } from "./recording-state";
 import { addDays, jakartaDateOf } from "./schedule-time";
@@ -77,7 +78,8 @@ export function incomingOrder(status: IncomingStatus): IncomingOrder {
 /**
  * The jobs of one tab, in its own order: waiting for a cleaner and "Semua" show the newest order first
  * (the highest order number, and the later start when a code is unreadable), assigned and under way the
- * earliest start first, overdue and missed the latest start first. A finished job is never listed.
+ * earliest start first, overdue and missed the latest start first. A finished job is never listed, and an
+ * urgent one (order-cutoff.ts) stands above the rest, the one that fails soonest first.
  */
 export function incomingJobs<T extends AgencyJob>(jobs: readonly T[], status: IncomingStatus, now: Date): T[] {
   const open = jobs.filter((job) => {
@@ -88,6 +90,9 @@ export function incomingJobs<T extends AgencyJob>(jobs: readonly T[], status: In
   const byStart = (a: T, b: T) => Date.parse(a.startsAt) - Date.parse(b.startsAt);
   const order = incomingOrder(status);
   return open.sort((a, b) => {
+    const urgent = Number(isUrgent(b, now)) - Number(isUrgent(a, now));
+    if (urgent !== 0) return urgent;
+    if (isUrgent(a, now)) return byStart(a, b);
     if (order === "earliestStart") return byStart(a, b);
     if (order === "latestStart") return byStart(b, a);
     const numberA = orderNumber(a.orderCode);

@@ -1,4 +1,5 @@
 import type { CustomerOrder, OrderStatus } from "@/lib/booking/orders";
+import { orderClosed } from "@/lib/jobs/order-cutoff";
 import { checkOutOverdue } from "@/lib/jobs/overdue";
 
 // Where an order is, for the pill on each order card (2026-11-18, UX audit item 2): the most advanced
@@ -9,7 +10,7 @@ import { checkOutOverdue } from "@/lib/jobs/overdue";
 
 export type OrderStage = OrderStatus | "assigned" | "inProgress" | "awaitingCheckOut" | "completed" | "missed";
 
-type StageFields = Pick<CustomerOrder, "status" | "cleanerName" | "assignedAt" | "checkedInAt" | "completedAt" | "endsAt">;
+type StageFields = Pick<CustomerOrder, "status" | "cleanerName" | "assignedAt" | "checkedInAt" | "completedAt" | "startsAt" | "endsAt">;
 
 export function orderStage(order: StageFields, now: Date): OrderStage {
   if (order.status !== "paid") return order.status;
@@ -18,5 +19,6 @@ export function orderStage(order: StageFields, now: Date): OrderStage {
   if (order.checkedInAt !== null) return checkOutOverdue(order, now) ? "awaitingCheckOut" : "inProgress";
   if (Date.parse(order.endsAt) <= now.getTime()) return "missed";
   if (order.cleanerName !== null || order.assignedAt !== null) return "assigned";
-  return "paid";
+  // Nobody was assigned 1.5 hours before the window: the order has failed (order-cutoff.ts, 2026-12-01).
+  return orderClosed(order.startsAt, now) ? "missed" : "paid";
 }

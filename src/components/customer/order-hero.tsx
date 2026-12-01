@@ -14,7 +14,7 @@ type OrderHeroProps = {
   now: Date;
   order: Pick<
     CustomerOrder,
-    "id" | "orderCode" | "status" | "cleanerName" | "cleanerPhotoUrl" | "assignedAt" | "checkedInAt" | "completedAt" | "endsAt"
+    "id" | "orderCode" | "status" | "cleanerName" | "cleanerPhotoUrl" | "assignedAt" | "checkedInAt" | "completedAt" | "startsAt" | "endsAt"
   >;
   /** "Pembersihan Rutin" (or the fallback when the service left the catalog). */
   serviceName: string;

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { orderClosed } from "./order-cutoff";
 import { checkOutOverdue } from "./overdue";
 
 // What each role reads about jobs (T17, T24, T26, T28), through the database functions of
@@ -213,16 +214,18 @@ export type JobProgress = "unassigned" | "assigned" | "inProgress" | "overdue" |
  * customer reads the same (src/components/customer/order-stage.ts), the cleaner can no longer check in
  * (check_in: too_late) and the agency can no longer assign a cleaner (assign_cleaner: job_ended). The
  * window is over at its end itself (ends_at <= now), the moment assign_cleaner refuses it; check_in
- * refuses one millisecond later (now > ends_at), which no person can tell apart. Without `now` or the
+ * refuses one millisecond later (now > ends_at), which no person can tell apart. Without a cleaner it is
+ * missed from 1.5 hours before the window (order-cutoff.ts). Without `now` or the
  * window's end (the customer's order page) the answer is as before.
  */
 export function jobProgress(
-  job: { cleanerName: string | null; checkedInAt: string | null; completedAt: string | null; endsAt?: string },
+  job: { cleanerName: string | null; checkedInAt: string | null; completedAt: string | null; startsAt?: string; endsAt?: string },
   now?: Date,
 ): JobProgress {
   if (job.completedAt) return "completed";
   if (job.checkedInAt) return now && job.endsAt && checkOutOverdue({ ...job, endsAt: job.endsAt }, now) ? "overdue" : "inProgress";
   if (now && job.endsAt && Date.parse(job.endsAt) <= now.getTime()) return "missed";
+  if (now && job.startsAt && !job.cleanerName && orderClosed(job.startsAt, now)) return "missed";
   return job.cleanerName ? "assigned" : "unassigned";
 }
 

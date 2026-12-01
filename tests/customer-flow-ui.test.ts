@@ -137,7 +137,7 @@ describe("orderTimeline", () => {
     const after = new Date(Date.parse(base.endsAt) + 60_000);
     expect(orderTimeline(base, after)).toEqual([]);
     expect(orderTimeline({ ...base, cleanerName: "Wulan Anggraeni" }, after)).toEqual([]);
-    expect(orderTimeline(base, new Date(Date.parse(base.endsAt) - 60_000))).toHaveLength(6);
+    expect(orderTimeline({ ...base, cleanerName: "Wulan Anggraeni" }, new Date(Date.parse(base.endsAt) - 60_000))).toHaveLength(6);
   });
 
   it("a job hours past its window without a check-out waits to be confirmed, with no estimate", () => {
@@ -194,7 +194,7 @@ describe("splitOrders (the home and the history page)", () => {
     const saturday = { ...base, id: "saturday", startsAt: at(7, 2), endsAt: at(7, 4), createdAt: at(3, 1) };
     const waiting = { ...base, id: "waiting", status: "pending_payment" as const, createdAt: at(4, 1) };
     // Its window has started but not ended: the cleaner may still arrive.
-    const started = { ...base, id: "started", startsAt: at(4, 2), endsAt: at(4, 4), createdAt: at(1, 1) };
+    const started = { ...base, id: "started", cleanerName: "W", startsAt: at(4, 2), endsAt: at(4, 4), createdAt: at(1, 1) };
     const split = splitOrders([waiting, saturday, base, started], now);
     expect(ids(split.upcoming)).toEqual(["started", "waiting", base.id, "saturday"]);
     expect(split.live).toEqual([]);

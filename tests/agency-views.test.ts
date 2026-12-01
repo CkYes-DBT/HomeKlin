@@ -257,13 +257,25 @@ describe("jakartaWeek", () => {
   });
 });
 
+describe("an urgent job", () => {
+  it("stands above a newer order in the list", () => {
+    const start = Date.parse("2026-12-05T06:00:00.000Z");
+    const urgent = job({ id: "urgent", orderCode: "HK-1001", startsAt: new Date(start).toISOString(), endsAt: new Date(start + 7_200_000).toISOString() });
+    const newer = job({ id: "newer", orderCode: "HK-1002", startsAt: new Date(start + 86_400_000).toISOString(), endsAt: new Date(start + 93_600_000).toISOString() });
+    const list = (minutes: number) => incomingJobs([newer, urgent], "unassigned", new Date(start - minutes * 60_000)).map((row) => row.id);
+    expect(list(121)).toEqual(["newer", "urgent"]);
+    expect(list(120)).toEqual(["urgent", "newer"]);
+    expect(list(90)).toEqual(["newer"]);
+  });
+});
+
 describe("cleanerWeekJobs", () => {
   it("counts a cleaner's jobs that start in the week", () => {
     const jobs = [
-      job({ id: "a", cleanerId: "c1", startsAt: "2026-11-02T01:00:00.000Z" }),
-      job({ id: "b", cleanerId: "c1", startsAt: "2026-11-08T10:00:00.000Z" }),
-      job({ id: "c", cleanerId: "c1", startsAt: "2026-11-09T01:00:00.000Z" }),
-      job({ id: "d", cleanerId: "c2", startsAt: "2026-11-03T01:00:00.000Z" }),
+      job({ id: "a", cleanerId: "c1", cleanerName: "Yuliana", startsAt: "2026-11-02T01:00:00.000Z" }),
+      job({ id: "b", cleanerId: "c1", cleanerName: "Yuliana", startsAt: "2026-11-08T10:00:00.000Z" }),
+      job({ id: "c", cleanerId: "c1", cleanerName: "Yuliana", startsAt: "2026-11-09T01:00:00.000Z" }),
+      job({ id: "d", cleanerId: "c2", cleanerName: "Yuliana", startsAt: "2026-11-03T01:00:00.000Z" }),
     ];
     const before = new Date("2026-11-02T00:00:00.000Z");
     expect(cleanerWeekJobs(jobs, "c1", jakartaWeek(now), before)).toBe(2);

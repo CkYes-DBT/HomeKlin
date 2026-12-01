@@ -401,7 +401,7 @@ test.describe("the agency", () => {
     await expect(row).toContainText(codes.missed ?? "missing");
     await expect(row.getByRole("combobox")).toHaveCount(0);
     await expect(row.getByRole("button")).toHaveCount(0);
-    await expect(page.getByText("Jadwal pekerjaan ini sudah lewat dan tidak ada petugas yang check-in. Petugas tidak bisa ditugaskan lagi.")).toBeVisible();
+    await expect(page.getByText("Pekerjaan ini belum ditugaskan 1,5 jam sebelum jadwal, atau tidak ada petugas yang check-in sampai jadwalnya selesai. Petugas tidak bisa ditugaskan lagi.")).toBeVisible();
     await expect(page.getByText(/pekerjaan, jadwal terbaru di atas$/)).toBeVisible();
 
     // Its own page: the status, why nobody can be assigned, and no promise of a live view.

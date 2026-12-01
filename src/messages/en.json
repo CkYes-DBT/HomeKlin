@@ -725,6 +725,7 @@
       "notFound": "This order was not found in your account.",
       "notPayable": "This order is no longer awaiting payment. Reload the page to see its status.",
       "paymentUnavailable": "The payment could not be started. Please try again in a moment.",
+      "closed": "The time to pay has run out: orders close 1.5 hours before the visit. Please choose another time.",
       "tooManyAttempts": "Too many attempts for this order. Contact our support to pay for it.",
       "invalidChoice": "This way to pay is not available. Choose another."
     }
@@ -897,6 +898,7 @@
     "errorTitle": "The fee summary could not be loaded.",
     "errorBody": "Reload the page to try again. If it still fails, contact a HomeKlin admin.",
     "waiting": {
+      "urgent": "{count, plural, one {# urgent job} other {# urgent jobs}}: assign a cleaner now, at least 1.5 hours before the visit, or the order fails.",
       "title": "{count, plural, one {# job is} other {# jobs are}} waiting for a cleaner",
       "body": "Assign a cleaner so the customer knows who is coming.",
       "link": "See the jobs"
@@ -1107,7 +1109,8 @@
     "emptyBody": "Paid jobs routed to your agency appear here. From this page you assign a cleaner.",
     "filterEmptyTitle": "No jobs with this status",
     "filterEmptyBody": "Choose All to see every job that is not finished.",
-    "missedNote": "The time of these jobs has passed and no cleaner checked in. A cleaner can no longer be assigned.",
+    "urgent": "Urgent, assign before {time} WIB",
+    "missedNote": "These jobs had no cleaner 1.5 hours before the visit, or no cleaner checked in before the time was over. A cleaner can no longer be assigned.",
     "overdueNote": "The cleaner checked in but has not checked out since the time ended. Contact the cleaner.",
     "caption": "Your agency’s incoming jobs",
     "table": {
@@ -1148,6 +1151,7 @@
         "cleanerNotFound": "Choose one of your agency’s cleaners.",
         "started": "The cleaner has checked in, so the cleaner can no longer be changed.",
         "ended": "The time of this job has passed, so a cleaner can no longer be assigned.",
+        "late": "The time to assign, 1.5 hours before the visit, has passed. This order did not take place.",
         "busy": "This cleaner already has another job at the same time. Choose another cleaner.",
         "unavailable": "The assignment could not be saved. Try again in a moment."
       }
@@ -1234,7 +1238,7 @@
     "cleanerTitle": "Cleaner",
     "ownCleaner": "Your agency’s cleaner",
     "noCleaner": "No cleaner yet",
-    "missedCleaner": "The time of this job has passed and no cleaner checked in, so a cleaner can no longer be assigned.",
+    "missedCleaner": "This job had no cleaner 1.5 hours before the visit, or no cleaner checked in before the time was over, so a cleaner can no longer be assigned.",
     "stepsTitle": "Job status",
     "steps": {
       "assigned": "Assigned",
@@ -2221,6 +2225,7 @@
     "windowsLeadNoService": "Choose a service above to see the times that suit it.",
     "dayLabel": "Date",
     "dayFull": "{day} (full)",
+    "dayClosed": "{day} (unavailable)",
     "windowsError": "The free times could not be loaded right now. Reload the page to try again.",
     "windowsEmpty": "Every time in {area} for the next {days, plural, one {# day} other {# days}} is taken. Try again later, or choose another area.",
     "chipsLegend": "Arrival time, {day}",
@@ -2571,6 +2576,8 @@
     "label": "{start} to {end} WIB",
     "fullLabel": "{start} to {end} WIB, full",
     "range": "{start}-{end}",
+    "closedLabel": "{start} to {end} WIB, unavailable",
+    "closed": "unavailable",
     "full": "full"
   },
   "BookingTrust": {

@@ -22,6 +22,7 @@ export type PaymentFailureKey =
   | "notCustomer"
   | "notFound"
   | "notPayable"
+  | "closed"
   | "paymentUnavailable"
   | "tooManyAttempts"
   | "invalidChoice";
@@ -62,6 +63,7 @@ async function openAttempt(
   const { data, error } = await supabase.rpc("begin_payment_attempt", { p_order: orderId });
   if (error) {
     if (error.message === "order_not_payable") return { error: "notPayable" };
+    if (error.message === "order_closed") return { error: "closed" };
     if (error.message === "attempts_exhausted") return { error: "tooManyAttempts" };
     return { error: "paymentUnavailable" };
   }

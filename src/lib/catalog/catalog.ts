@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { orderClosed } from "@/lib/jobs/order-cutoff";
 import type { Locale } from "next-intl";
 
 // The catalog (T7): HomeKlin's services with their one price, the service areas, and the free arrival
@@ -48,7 +49,8 @@ export type ServiceArea = {
 export type FreeSlot = { startsAt: string; endsAt: string };
 
 /** A window of the area, free or full (B11): a full one is shown greyed out, "15.00, penuh". */
-export type SlotWindow = FreeSlot & { isFull: boolean };
+/** isClosed: too close to its start to be ordered (src/lib/jobs/order-cutoff.ts); such a window is also "full". */
+export type SlotWindow = FreeSlot & { isFull: boolean; isClosed?: boolean };
 
 export type CatalogFilters = {
   /** Only services offered in this area (an area no agency serves offers none). */
@@ -168,5 +170,6 @@ export async function listSlotWindows(
     startsAt: new Date(row.starts_at).toISOString(),
     endsAt: new Date(row.ends_at).toISOString(),
     isFull: row.is_full === true,
+    ...(orderClosed(row.starts_at, now) ? { isFull: true, isClosed: true } : {}),
   }));
 }

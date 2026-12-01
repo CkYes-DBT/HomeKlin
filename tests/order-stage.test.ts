@@ -65,7 +65,8 @@ describe("orderStage", () => {
 
   it("keeps a paid order with no cleaner yet as paid", () => {
     expect(orderStage(base, before)).toBe("paid");
-    expect(orderStage(base, during)).toBe("paid");
+    // From 1.5 hours before the window it has failed (order-cutoff.ts, 2026-12-01).
+    expect(orderStage(base, during)).toBe("missed");
   });
 
   it("says a paid order whose window ended without a check-in did not take place", () => {

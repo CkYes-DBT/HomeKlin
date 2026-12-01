@@ -21,7 +21,7 @@ type AssignCleanerProps = {
 
 type State = { formError?: AssignFailureKey; assigned?: string } | null;
 
-const shownErrors = ["notAllowed", "notFound", "cleanerNotFound", "started", "ended", "busy"] as const;
+const shownErrors = ["notAllowed", "notFound", "cleanerNotFound", "started", "ended", "late", "busy"] as const;
 type ShownError = (typeof shownErrors)[number] | "unavailable";
 const shown = (key: AssignFailureKey): ShownError => (shownErrors as readonly string[]).includes(key) ? (key as ShownError) : "unavailable";
 

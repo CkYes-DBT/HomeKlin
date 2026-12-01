@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { orderClosed } from "@/lib/jobs/order-cutoff";
 
 // The signed-in customer's own orders (T9, read by the booking confirmation and the order list),
 // through my_orders() (supabase/migrations/20261104090000_jobs.sql), which returns them without the
@@ -74,10 +75,14 @@ export class OrdersError extends Error {
   }
 }
 
-/** The customer's orders, newest first. */
+/**
+ * The customer's orders, newest first. One not paid by the cutoff reads as cancelled: the database refuses
+ * to take a payment for it and cancels it at its next clean-up (release_unpaid_orders).
+ */
 export async function listMyOrders(client: SupabaseClient): Promise<CustomerOrder[]> {
   const { data, error } = await client.rpc("my_orders");
   if (error) throw new OrdersError(error);
+  const now = new Date();
   return (data as OrderRow[]).map((row) => ({
     id: row.order_id,
     serviceId: row.service_id,
@@ -87,7 +92,7 @@ export async function listMyOrders(client: SupabaseClient): Promise<CustomerOrde
     address: row.address,
     contactPhone: row.contact_phone,
     priceIdr: row.price_idr,
-    status: row.status,
+    status: row.status === "pending_payment" && orderClosed(row.starts_at, now) ? "cancelled" : row.status,
     createdAt: new Date(row.created_at).toISOString(),
     cleanerName: row.cleaner_name,
     cleanerPhotoUrl: row.cleaner_photo_url,

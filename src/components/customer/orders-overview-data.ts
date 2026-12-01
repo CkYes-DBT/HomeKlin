@@ -15,13 +15,13 @@ import { recordingState } from "./recording-time";
 //   after its window can no longer be used, though the database would still take the payment.
 // - Home: everything else, waiting for payment or paid, its window not ended yet.
 
-type SplitFields = Pick<CustomerOrder, "status" | "checkedInAt" | "completedAt" | "startsAt" | "endsAt" | "createdAt">;
+type SplitFields = Pick<CustomerOrder, "status" | "cleanerName" | "assignedAt" | "checkedInAt" | "completedAt" | "startsAt" | "endsAt" | "createdAt">;
 
 export type OrdersSplit<T> = { live: T[]; upcoming: T[]; history: T[] };
 
 function finished(order: SplitFields, now: number): boolean {
   if (order.completedAt !== null || order.status === "failed" || order.status === "cancelled") return true;
-  return Date.parse(order.endsAt) <= now;
+  return Date.parse(order.endsAt) <= now || (order.status === "paid" && orderStage(order, new Date(now)) === "missed");
 }
 
 const bySoonest = (a: SplitFields, b: SplitFields) => Date.parse(a.startsAt) - Date.parse(b.startsAt);
@@ -70,7 +70,7 @@ export function pickMonth<T>(groups: readonly { month: string; orders: T[] }[], 
   return index === -1 ? 0 : index;
 }
 
-type HistoryFields = SplitFields & Pick<CustomerOrder, "cleanerName" | "assignedAt">;
+type HistoryFields = SplitFields;
 
 /**
  * Done: the job took place, finished or checked in to but never checked out (the work was done; only

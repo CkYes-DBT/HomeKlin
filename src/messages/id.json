@@ -725,6 +725,7 @@
       "notFound": "Pesanan ini tidak ditemukan di akun Anda.",
       "notPayable": "Pesanan ini tidak lagi menunggu pembayaran. Muat ulang halaman untuk melihat statusnya.",
       "paymentUnavailable": "Pembayaran belum dapat dimulai. Coba lagi dalam beberapa saat.",
+      "closed": "Waktu membayar sudah habis: pesanan ditutup 1,5 jam sebelum jadwal. Silakan pilih jadwal lain.",
       "tooManyAttempts": "Terlalu banyak percobaan untuk pesanan ini. Hubungi bantuan kami untuk membayarnya.",
       "invalidChoice": "Cara membayar ini tidak tersedia. Pilih cara lain."
     }
@@ -897,6 +898,7 @@
     "errorTitle": "Ringkasan imbalan belum bisa dimuat.",
     "errorBody": "Muat ulang halaman untuk mencoba lagi. Jika tetap gagal, hubungi admin HomeKlin.",
     "waiting": {
+      "urgent": "{count, plural, other {# pekerjaan}} urgent: segera tugaskan Petugas, sebelum 1,5 jam sebelum jadwal, atau pesanannya gagal.",
       "title": "{count, plural, other {# pekerjaan}} menunggu Petugas",
       "body": "Tugaskan Petugas agar pelanggan tahu siapa yang datang.",
       "link": "Lihat pekerjaan"
@@ -1107,7 +1109,8 @@
     "emptyBody": "Pekerjaan yang sudah dibayar dan diarahkan ke agensi Anda muncul di sini. Dari halaman ini Anda menugaskan petugas.",
     "filterEmptyTitle": "Tidak ada pekerjaan dengan status ini",
     "filterEmptyBody": "Pilih Semua untuk melihat setiap pekerjaan yang belum selesai.",
-    "missedNote": "Jadwal pekerjaan ini sudah lewat dan tidak ada petugas yang check-in. Petugas tidak bisa ditugaskan lagi.",
+    "urgent": "Urgent, tugaskan sebelum {time} WIB",
+    "missedNote": "Pekerjaan ini belum ditugaskan 1,5 jam sebelum jadwal, atau tidak ada petugas yang check-in sampai jadwalnya selesai. Petugas tidak bisa ditugaskan lagi.",
     "overdueNote": "Petugas sudah check-in, tetapi belum check-out setelah jadwal berakhir. Hubungi petugasnya.",
     "caption": "Pekerjaan masuk agensi Anda",
     "table": {
@@ -1148,6 +1151,7 @@
         "cleanerNotFound": "Pilih salah satu petugas agensi Anda.",
         "started": "Petugas sudah check-in, jadi petugasnya tidak bisa diganti lagi.",
         "ended": "Jadwal pekerjaan ini sudah lewat, jadi petugas tidak bisa ditugaskan lagi.",
+        "late": "Batas penugasan, 1,5 jam sebelum jadwal, sudah lewat. Pesanan ini tidak terlaksana.",
         "busy": "Petugas ini sudah punya pekerjaan lain di jam yang sama. Pilih Petugas lain.",
         "unavailable": "Penugasan belum bisa disimpan. Coba lagi sebentar lagi."
       }
@@ -1234,7 +1238,7 @@
     "cleanerTitle": "Petugas",
     "ownCleaner": "Petugas agensi Anda",
     "noCleaner": "Belum ada petugas",
-    "missedCleaner": "Jadwal pekerjaan ini sudah lewat dan tidak ada petugas yang check-in, jadi petugas tidak bisa ditugaskan lagi.",
+    "missedCleaner": "Pekerjaan ini belum ditugaskan 1,5 jam sebelum jadwal, atau tidak ada petugas yang check-in sampai jadwalnya selesai, jadi petugas tidak bisa ditugaskan lagi.",
     "stepsTitle": "Status pekerjaan",
     "steps": {
       "assigned": "Ditugaskan",
@@ -2221,6 +2225,7 @@
     "windowsLeadNoService": "Pilih layanan di atas untuk melihat jam yang cocok dengannya.",
     "dayLabel": "Tanggal",
     "dayFull": "{day} (penuh)",
+    "dayClosed": "{day} (tidak tersedia)",
     "windowsError": "Jam kosong tidak dapat dimuat saat ini. Muat ulang halaman untuk mencoba lagi.",
     "windowsEmpty": "Semua jam di {area} untuk {days, plural, other {# hari}} ke depan sudah terisi. Coba lagi nanti, atau pilih area lain.",
     "chipsLegend": "Jam datang, {day}",
@@ -2570,8 +2575,10 @@
   "TimeChip": {
     "label": "{start} sampai {end} WIB",
     "fullLabel": "{start} sampai {end} WIB, penuh",
+    "closedLabel": "{start} sampai {end} WIB, tidak tersedia",
     "range": "{start}-{end}",
-    "full": "penuh"
+    "full": "penuh",
+    "closed": "tidak tersedia"
   },
   "BookingTrust": {
     "line": "Petugas HomeKlin check-in di alamat Anda, dan hanya Anda serta tim pemantau HomeKlin yang dapat menonton siarannya."

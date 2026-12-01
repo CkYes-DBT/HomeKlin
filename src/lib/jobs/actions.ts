@@ -30,11 +30,12 @@ export type JobFailureKey =
   | "unavailable";
 
 /**
- * What only the agency's assignment can be refused for (2026-12-01): the job's window is over (job_ended),
+ * What only the agency's assignment can be refused for (2026-12-01): the job's window is over (job_ended), it has no
+ * cleaner 1.5 hours before it starts (assign_too_late),
  * or the cleaner has another unfinished job at the same time (cleaner_busy). The cleaner's own pages have
  * no words for these, so they are not part of JobFailureKey.
  */
-export type AssignFailureKey = JobFailureKey | "ended" | "busy";
+export type AssignFailureKey = JobFailureKey | "ended" | "late" | "busy";
 
 export type JobActionState = { ok?: true; formError?: JobFailureKey; recordingMissing?: true } | null;
 export type AssignActionState = { ok?: true; formError?: AssignFailureKey } | null;
@@ -53,7 +54,7 @@ const refusals: Record<string, JobFailureKey> = {
   not_agency: "notAllowed",
 };
 
-const assignRefusals: Record<string, AssignFailureKey> = { ...refusals, job_ended: "ended", cleaner_busy: "busy" };
+const assignRefusals: Record<string, AssignFailureKey> = { ...refusals, job_ended: "ended", assign_too_late: "late", cleaner_busy: "busy" };
 
 function failure(error: { message: string }): JobActionState {
   return { formError: refusals[error.message] ?? "unavailable" };

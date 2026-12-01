@@ -16,7 +16,7 @@ export type TimelineStep = { key: TimelineKey; state: TimelineState; at: string 
 
 type TimelineOrder = Pick<
   CustomerOrder,
-  "status" | "createdAt" | "endsAt" | "cleanerName" | "assignedAt" | "checkedInAt" | "completedAt"
+  "status" | "createdAt" | "startsAt" | "endsAt" | "cleanerName" | "assignedAt" | "checkedInAt" | "completedAt"
 >;
 
 export function orderTimeline(order: TimelineOrder, now?: Date): TimelineStep[] {
