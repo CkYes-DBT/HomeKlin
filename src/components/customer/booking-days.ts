@@ -11,6 +11,8 @@ export type BookingWindow = {
   start: string;
   end: string;
   isFull: boolean;
+  /** Too close to its start to be ordered: "tidak tersedia" instead of "penuh". */
+  isClosed?: boolean;
 };
 
 export type BookingDay = {

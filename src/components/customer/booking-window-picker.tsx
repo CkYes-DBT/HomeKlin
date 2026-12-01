@@ -104,7 +104,7 @@ export function WindowPicker({ areaName, days, selected, startsAt, onChoose, dis
               >
                 {days.map((option) => (
                   <option key={option.date} value={option.date}>
-                    {dayHasFree(option) ? option.short : `${option.short} (${tStep("full")})`}
+                    {dayHasFree(option) ? option.short : `${option.short} (${tStep(option.windows.every((window) => window.isClosed) ? "closed" : "full")})`}
                   </option>
                 ))}
               </select>
@@ -129,6 +129,7 @@ export function WindowPicker({ areaName, days, selected, startsAt, onChoose, dis
                   start={window.start}
                   end={window.end}
                   full={window.isFull}
+                  closed={window.isClosed}
                   checked={window.startsAt === startsAt}
                   onChange={() => onChoose(window.startsAt)}
                   describedBy={error ? "booking-window-error" : undefined}

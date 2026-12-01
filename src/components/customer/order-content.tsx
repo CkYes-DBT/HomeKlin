@@ -71,6 +71,7 @@ export async function OrderContent({ searchParams }: { searchParams: Promise<Sea
   const orderAreas: OrderArea[] = areas.map((candidate) => {
     const slots = slotsByArea.get(candidate.id);
     const full = new Set((slots ?? []).filter((slot) => slot.isFull).map((slot) => slot.startsAt));
+    const closed = new Set((slots ?? []).filter((slot) => slot.isClosed).map((slot) => slot.startsAt));
     const days: BookingDay[] | null =
       slots === undefined
         ? []
@@ -86,6 +87,7 @@ export async function OrderContent({ searchParams }: { searchParams: Promise<Sea
                 start: labels.time(slot.startsAt),
                 end: labels.time(slot.endsAt),
                 isFull: full.has(slot.startsAt),
+                isClosed: closed.has(slot.startsAt),
               })),
             }));
     return { id: candidate.id, name: candidate.name[locale], served: candidate.isServed, days };

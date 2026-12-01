@@ -22,7 +22,7 @@ import { TimeChip } from "./time-chip";
 // on to "Jam kosong" (2026-11-20, UX audit item 6). Only a tap or click does: arrowing through the
 // radio group with the keyboard, or a screen reader, keeps its place.
 
-export type StepWindow = { startsAt: string; start: string; end: string; isFull: boolean };
+export type StepWindow = { startsAt: string; start: string; end: string; isFull: boolean; isClosed?: boolean };
 export type StepDay = {
   date: string;
   /** "Besok, Senin 16 November": the chips' group and the summary. */
@@ -203,7 +203,7 @@ export function WindowChooser({ windows, services, areaName, lookAheadDays }: Wi
               >
                 {days.map((option) => (
                   <option key={option.date} value={option.date}>
-                    {option.hasFree ? option.short : t("dayFull", { day: option.short })}
+                    {option.hasFree ? option.short : t(option.windows.every((window) => window.isClosed) ? "dayClosed" : "dayFull", { day: option.short })}
                   </option>
                 ))}
               </select>
@@ -236,6 +236,7 @@ export function WindowChooser({ windows, services, areaName, lookAheadDays }: Wi
                 start={window.start}
                 end={window.end}
                 full={window.isFull}
+                closed={window.isClosed}
                 checked={window.startsAt === startsAt}
                 onChange={() => setStartsAt(window.startsAt)}
               />

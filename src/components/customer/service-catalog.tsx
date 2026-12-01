@@ -172,6 +172,7 @@ export async function ServiceCatalog({ searchParams }: { searchParams: Promise<S
               start: labels.time(window.startsAt),
               end: labels.time(window.endsAt),
               isFull: window.isFull,
+              isClosed: window.isClosed,
             })),
           };
         });

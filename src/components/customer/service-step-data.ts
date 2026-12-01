@@ -9,9 +9,13 @@ import { groupSlotsByJakartaDay, type SlotDay } from "@/lib/catalog/slots-days";
 export type WindowDay = Omit<SlotDay, "windows"> & { windows: SlotWindow[]; hasFree: boolean };
 
 export function windowDays(windows: readonly SlotWindow[], now: Date): WindowDay[] {
-  const full = new Map(windows.map((window) => [window.startsAt, window.isFull]));
+  const known = new Map(windows.map((window) => [window.startsAt, window]));
   return groupSlotsByJakartaDay(windows, now).map((day) => {
-    const dayWindows = day.windows.map((window) => ({ ...window, isFull: full.get(window.startsAt) === true }));
+    const dayWindows = day.windows.map((window) => ({
+      ...window,
+      isFull: known.get(window.startsAt)?.isFull === true,
+      ...(known.get(window.startsAt)?.isClosed ? { isClosed: true } : {}),
+    }));
     return { ...day, windows: dayWindows, hasFree: dayWindows.some((window) => !window.isFull) };
   });
 }
