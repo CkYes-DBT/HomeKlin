@@ -265,8 +265,15 @@ describe("cleanerWeekJobs", () => {
       job({ id: "c", cleanerId: "c1", startsAt: "2026-11-09T01:00:00.000Z" }),
       job({ id: "d", cleanerId: "c2", startsAt: "2026-11-03T01:00:00.000Z" }),
     ];
-    expect(cleanerWeekJobs(jobs, "c1", jakartaWeek(now))).toBe(2);
-    expect(cleanerWeekJobs(jobs, "c3", jakartaWeek(now))).toBe(0);
+    const before = new Date("2026-11-02T00:00:00.000Z");
+    expect(cleanerWeekJobs(jobs, "c1", jakartaWeek(now), before)).toBe(2);
+    expect(cleanerWeekJobs(jobs, "c3", jakartaWeek(now), before)).toBe(0);
+  });
+
+  it("leaves out a job that did not take place", () => {
+    const missed = job({ id: "a", cleanerId: "c1", cleanerName: "Yuliana", startsAt: "2026-11-02T01:00:00.000Z", endsAt: "2026-11-02T03:00:00.000Z", checkedInAt: null, completedAt: null });
+    expect(cleanerWeekJobs([missed], "c1", jakartaWeek(now), new Date("2026-11-02T02:00:00.000Z"))).toBe(1);
+    expect(cleanerWeekJobs([missed], "c1", jakartaWeek(now), new Date("2026-11-02T03:00:00.000Z"))).toBe(0);
   });
 });
 

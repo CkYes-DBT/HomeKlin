@@ -132,7 +132,7 @@ export async function CleanersContent({ searchParams }: { searchParams: Promise<
                     areas={areas}
                     photo={<CleanerPhoto name={cleaner.fullName} photoUrl={cleaner.photoUrl} alt={t("photoAlt", { name: cleaner.fullName })} />}
                     status={status}
-                    weekJobs={cleanerWeekJobs(jobs, cleaner.id, thisWeek)}
+                    weekJobs={cleanerWeekJobs(jobs, cleaner.id, thisWeek, now)}
                     updateCleanerDetails={updateCleanerDetails}
                   />
                 );

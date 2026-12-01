@@ -159,9 +159,9 @@ export function jakartaWeek(now: Date): JakartaWeek {
 
 const inWeek = (date: string, week: JakartaWeek) => date >= week.from && date <= week.to;
 
-/** How many of a cleaner's jobs start in the week. */
-export function cleanerWeekJobs(jobs: readonly AgencyJob[], cleanerId: string, week: JakartaWeek): number {
-  return jobs.filter((job) => job.cleanerId === cleanerId && inWeek(jakartaDateOf(job.startsAt), week)).length;
+/** How many of a cleaner's jobs start in the week; a job that did not take place is not work (2026-12-01). */
+export function cleanerWeekJobs(jobs: readonly AgencyJob[], cleanerId: string, week: JakartaWeek, now: Date): number {
+  return jobs.filter((job) => job.cleanerId === cleanerId && inWeek(jakartaDateOf(job.startsAt), week) && jobProgress(job, now) !== "missed").length;
 }
 
 /** One cell of the week overview: the places of every window starting then, over all the agency's areas. */
