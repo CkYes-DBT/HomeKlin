@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   CalendarClock,
+  CalendarX,
   Circle,
   CircleCheck,
   CircleStop,
@@ -70,7 +71,8 @@ export async function OrderDetail(props: OrderDetailProps) {
   const method = paymentMethodKey(order.paymentMethod);
   const estimate = order.agencyFeeFinal ? null : t("payment.estimate");
   const live = stream && stream.status !== "ended" && !job.completedAt ? stream : null;
-  const state = orderState(job, live?.status ?? null);
+  const now = new Date();
+  const state = orderState(job, live?.status ?? null, now);
 
   const page = (
     <div className="flex flex-col gap-6">
@@ -99,7 +101,7 @@ export async function OrderDetail(props: OrderDetailProps) {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_--spacing(80)]">
         <div className="flex min-w-0 flex-col gap-6">
-          <VideoCard {...props} live={live} />
+          <VideoCard {...props} live={live} state={state} />
           <Card id="order-facts" title={t("details.title")}>
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <Fact term={t("details.service")}>{props.serviceName}</Fact>
@@ -166,7 +168,10 @@ export async function OrderDetail(props: OrderDetailProps) {
           </Card>
 
           <Card id="order-status" title={t("timeline.title")}>
-            <Timeline steps={orderTimeline(order, live ? { status: live.status, updatedAt: order.streamUpdatedAt ?? live.updatedAt } : null)} stamp={props.stamp} />
+            <Timeline
+              steps={orderTimeline(order, live ? { status: live.status, updatedAt: order.streamUpdatedAt ?? live.updatedAt } : null, state === "missed" ? job.endsAt : null)}
+              stamp={props.stamp}
+            />
           </Card>
         </aside>
       </div>
@@ -192,6 +197,7 @@ export function OrderBackLink({ label }: { label: string }) {
 const stateStyles: Record<Exclude<OrderState, "active">, { Icon: LucideIcon; pill: string }> = {
   unassigned: { Icon: UserRoundX, pill: "bg-warning-surface text-warning" },
   assigned: { Icon: Clock, pill: "bg-sunken text-ink" },
+  missed: { Icon: CalendarX, pill: "bg-sunken text-ink-muted" },
   weak: { Icon: WifiHigh, pill: "bg-warning-surface text-warning" },
   disconnected: { Icon: WifiOff, pill: "bg-danger-surface text-danger" },
   inProgress: { Icon: Wrench, pill: "bg-success-surface text-success" },
@@ -265,10 +271,10 @@ function Person({ name, detail }: { name: string; detail: string | null }) {
   );
 }
 
-type VideoCardProps = OrderDetailProps & { live: LiveStream | null };
+type VideoCardProps = OrderDetailProps & { live: LiveStream | null; state: OrderState };
 
 /** The live video when there is a stream; otherwise a calm frame that says why there is none. */
-async function VideoCard({ job, order, live, time, recording }: VideoCardProps) {
+async function VideoCard({ job, order, live, time, recording, state }: VideoCardProps) {
   const [t, tMonitor] = await Promise.all([getTranslations("AdminOrderPage"), getTranslations("AdminMonitorPage")]);
   const cleaner = job.cleanerName ?? tMonitor("cleanerFallback");
 
@@ -295,6 +301,10 @@ async function VideoCard({ job, order, live, time, recording }: VideoCardProps) 
   } else if (job.checkedInAt) {
     frame = <QuietFrame Icon={CircleStop} text={t("video.noStreamFrame")} />;
     note = t("video.noStreamNote", { time: time(job.checkedInAt) });
+  } else if (state === "missed") {
+    // The window is over and nobody checked in: no stream will come, so nothing promises one.
+    frame = <QuietFrame Icon={CalendarX} text={t("video.missedFrame")} />;
+    note = t("video.missedNote");
   } else {
     frame = <QuietFrame Icon={Clock} text={tMonitor("startsAt", { time: time(job.startsAt) })} />;
     note = job.cleanerName ? t("video.waitingNote") : t("video.unassignedNote");
@@ -367,7 +377,8 @@ async function Timeline({ steps, stamp }: { steps: TimelineStep[]; stamp: (iso: 
   return (
     <ol className="flex flex-col gap-3.5">
       {steps.map((step) => {
-        const { Icon, tone } = step.key === "weak" ? { Icon: WifiHigh, tone: "text-warning" } : stepIcons[step.state];
+        const { Icon, tone } =
+          step.key === "weak" ? { Icon: WifiHigh, tone: "text-warning" } : step.key === "missed" ? { Icon: CalendarX, tone: "text-ink-muted" } : stepIcons[step.state];
         return (
           <li key={step.key} data-step={step.key} data-state={step.state} className="flex items-center gap-2.5">
             <Icon className={`size-5 shrink-0 ${tone}`} aria-hidden="true" />

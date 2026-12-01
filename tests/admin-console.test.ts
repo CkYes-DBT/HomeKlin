@@ -99,6 +99,16 @@ describe("waitingForCheckIn", () => {
     expect(waitingForCheckIn(jobs, now).map((entry) => entry.id)).toEqual(["late-this-morning", "later-today"]);
   });
 
+  // 2026-12-01: a job of today whose window already ended did not take place; it is not "waiting" any more.
+  it("leaves out today's job whose window is already over", () => {
+    const jobs = [
+      job("over", { startsAt: at(-3 * hour), endsAt: at(-hour) }),
+      job("ends-now", { startsAt: at(-2 * hour), endsAt: at(0) }),
+      job("running", { startsAt: at(-hour), endsAt: at(hour) }),
+    ];
+    expect(waitingForCheckIn(jobs, now).map((entry) => entry.id)).toEqual(["running"]);
+  });
+
   it("uses the Jakarta date, not the UTC one", () => {
     // 23.30 WIB on 4 November is still 4 November in Jakarta, though 16.30 UTC; 00.30 WIB on 5 November
     // is 4 November in UTC but tomorrow in Jakarta.

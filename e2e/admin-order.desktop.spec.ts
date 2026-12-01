@@ -15,6 +15,7 @@ test.describe.configure({ mode: "serial", timeout: 120_000 });
 let data: MonitorWorld;
 let testVideo: Buffer;
 let finishedCode: string;
+let missedCode: string;
 const question = "Uji pertanyaan tentang pesanan ini dari pelanggan";
 const note = "Uji catatan: mohon lepas sepatu di pintu masuk.";
 
@@ -30,6 +31,12 @@ test.beforeAll(async ({ browser }) => {
   const { data: row, error: codeError } = await admin.from("orders").select("code").eq("id", job.id).single<{ code: string }>();
   if (codeError || !row) throw new Error(`Could not read the order number: ${codeError?.message}`);
   finishedCode = row.code;
+  // A job whose time passed with nobody checked in: it did not take place (2026-12-01), with a cleaner
+  // assigned, which used to read "Belum check-in" for ever.
+  const missed = await data.world.job({ agencyId: data.agencyId, cleaner, startsIn: -600, address: "Jl. Uji Detail Terlewat" });
+  const { data: missedRow, error: missedError } = await admin.from("orders").select("code").eq("id", missed.id).single<{ code: string }>();
+  if (missedError || !missedRow) throw new Error(`Could not read the order number: ${missedError?.message}`);
+  missedCode = missedRow.code;
   // As open_ticket writes it: the ticket, and the question as its first message.
   const { data: ticket, error } = await admin
     .from("support_tickets")
@@ -101,6 +108,22 @@ test("a live order shows its video, facts, people, payment and status steps", as
   await expect(steps.locator("[data-step='completed']")).toContainText("Belum");
   // Each step carries an icon beside its word, never colour alone.
   await expect(steps.locator("li svg")).toHaveCount(5);
+});
+
+test("a job whose time has passed with no check-in says it did not take place, and promises no stream", async ({ page }) => {
+  await page.goto(`/admin/orders/${missedCode}`);
+  await expect(page.getByRole("main").locator("header").getByText("Tidak terlaksana", { exact: true })).toBeVisible();
+  const video = card(page, "Siaran langsung");
+  await expect(video).toContainText("Tidak terlaksana");
+  await expect(video).toContainText("tidak ada siaran");
+  await expect(video).not.toContainText("Siaran dimulai setelah petugas check-in");
+  const steps = card(page, "Status pekerjaan");
+  await expect(steps.locator("[data-step='missed']")).toHaveAttribute("data-state", "problem");
+  await expect(steps.locator("[data-step='checkedIn']")).toHaveCount(0);
+  await expect(steps.locator("[data-step='completed']")).toHaveCount(0);
+  await expect(page.getByText("Belum check-in", { exact: true })).toHaveCount(0);
+  await page.goto(`/en/admin/orders/${missedCode}`);
+  await expect(page.getByRole("main").locator("header").getByText("Did not take place", { exact: true })).toBeVisible();
 });
 
 test("the help chat about the order opens from the page", async ({ page }) => {

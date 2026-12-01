@@ -2059,6 +2059,7 @@
     "state": {
       "unassigned": "Belum ada petugas",
       "assigned": "Belum check-in",
+      "missed": "Tidak terlaksana",
       "active": "Sedang berlangsung",
       "weak": "Sinyal lemah",
       "disconnected": "Terputus",
@@ -2073,6 +2074,8 @@
       "disconnectedNote": "Siaran terputus pukul {time}. Petugas belum tersambung kembali.",
       "waitingNote": "Siaran dimulai setelah petugas check-in di alamat.",
       "unassignedNote": "Agensi belum menugaskan petugas, jadi belum ada siaran.",
+      "missedFrame": "Tidak terlaksana",
+      "missedNote": "Jadwal sudah lewat dan tidak ada petugas yang check-in, jadi tidak ada siaran.",
       "noStreamFrame": "Belum ada siaran",
       "noStreamNote": "Petugas check-in pukul {time}, tetapi belum memulai siaran.",
       "endedFrame": "Siaran berakhir",
@@ -2143,6 +2146,7 @@
         "weak": "Sinyal lemah",
         "disconnected": "Siaran terputus",
         "completed": "Selesai",
+        "missed": "Tidak terlaksana",
         "created": "Dipesan",
         "paid": "Dibayar"
       },

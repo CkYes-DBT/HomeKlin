@@ -90,6 +90,30 @@ describe("orderState", () => {
   });
 });
 
+describe("orderState for a job whose window is over (2026-12-01)", () => {
+  const late = new Date(now.getTime() + 3 * 60 * minute);
+
+  it("reads missed when nobody checked in, with or without a cleaner", () => {
+    expect(orderState(job({ cleanerName: null }), null, late)).toBe("missed");
+    expect(orderState(job(), null, late)).toBe("missed");
+  });
+
+  it("reads missed from the very moment the window ends, and not before", () => {
+    expect(orderState(job(), null, new Date(Date.parse(at(120))))).toBe("missed");
+    expect(orderState(job(), null, new Date(Date.parse(at(120)) - 1))).toBe("assigned");
+  });
+
+  it("still follows a check-in, a stream and a finished job", () => {
+    expect(orderState(job({ checkedInAt: at(4) }), null, late)).toBe("inProgress");
+    expect(orderState(job({ checkedInAt: at(4) }), "weak", late)).toBe("weak");
+    expect(orderState(job({ checkedInAt: at(4), completedAt: at(100) }), "ended", late)).toBe("completed");
+  });
+
+  it("is as before without the time now", () => {
+    expect(orderState(job(), null)).toBe("assigned");
+  });
+});
+
 describe("orderTimeline", () => {
   const order = (overrides: Partial<TimelineOrder> = {}): TimelineOrder => ({
     status: "paid",
@@ -144,6 +168,17 @@ describe("orderTimeline", () => {
       at: at(30),
     });
     expect(orderTimeline(order({ checkedInAt: at(2) }), { status: "active", updatedAt: at(30) })).toHaveLength(5);
+  });
+
+  it("ends a job that did not take place with that step, not with a check-in and a finish that will never come", () => {
+    expect(orderTimeline(order(), null, at(120))).toEqual([
+      { key: "created", state: "done", at: at(-1440) },
+      { key: "paid", state: "done", at: at(-1430) },
+      { key: "assigned", state: "done", at: at(-600) },
+      { key: "missed", state: "problem", at: at(120) },
+    ]);
+    // Once somebody checked in, the window's end changes nothing.
+    expect(orderTimeline(order({ checkedInAt: at(4) }), null, at(120)).map((step) => step.key)).toEqual(["created", "paid", "assigned", "checkedIn", "completed"]);
   });
 
   it("ends with the finish time", () => {

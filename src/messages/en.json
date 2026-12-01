@@ -2059,6 +2059,7 @@
     "state": {
       "unassigned": "No cleaner yet",
       "assigned": "Not checked in",
+      "missed": "Did not take place",
       "active": "In progress",
       "weak": "Weak signal",
       "disconnected": "Disconnected",
@@ -2073,6 +2074,8 @@
       "disconnectedNote": "The stream dropped at {time}. The cleaner has not reconnected yet.",
       "waitingNote": "The stream starts once the cleaner checks in at the address.",
       "unassignedNote": "The agency has not assigned a cleaner yet, so there is no stream.",
+      "missedFrame": "Did not take place",
+      "missedNote": "The time has passed and no cleaner checked in, so there is no stream.",
       "noStreamFrame": "No stream yet",
       "noStreamNote": "The cleaner checked in at {time} but has not started the stream.",
       "endedFrame": "Stream ended",
@@ -2143,6 +2146,7 @@
         "weak": "Weak signal",
         "disconnected": "Stream dropped",
         "completed": "Finished",
+        "missed": "Did not take place",
         "created": "Booked",
         "paid": "Paid"
       },

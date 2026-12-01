@@ -46,7 +46,8 @@ const jakartaDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta",
 
 /**
  * The live monitor's "Belum check-in" cards (M1, H1): today's jobs (the Jakarta date) that have a
- * cleaner but no check-in and are not finished, the earliest start first.
+ * cleaner but no check-in and are not finished, the earliest start first. A job whose window is over
+ * did not take place (the cleaner can no longer check in), so it does not wait any more (2026-12-01).
  */
 export function waitingForCheckIn(jobs: readonly AdminJob[], now: Date): AdminJob[] {
   const today = jakartaDate.format(now);
@@ -56,6 +57,7 @@ export function waitingForCheckIn(jobs: readonly AdminJob[], now: Date): AdminJo
         job.cleanerName !== null &&
         job.checkedInAt === null &&
         job.completedAt === null &&
+        Date.parse(job.endsAt) > now.getTime() &&
         jakartaDate.format(new Date(job.startsAt)) === today,
     )
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));

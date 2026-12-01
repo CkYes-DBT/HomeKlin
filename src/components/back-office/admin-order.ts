@@ -28,17 +28,26 @@ export function normalizeOrderNumber(value: string): string | null {
 }
 
 /** The chip under the title: the live stream's state while there is one, else how far the job is. */
-export type OrderState = "unassigned" | "assigned" | "active" | "weak" | "disconnected" | "inProgress" | "completed";
+export type OrderState = "unassigned" | "assigned" | "missed" | "active" | "weak" | "disconnected" | "inProgress" | "completed";
 
-export function orderState(job: Pick<AdminJob, "cleanerName" | "checkedInAt" | "completedAt">, stream: StreamStatus | null): OrderState {
+/**
+ * Given `now`, a job nobody checked in to whose window is over is "missed" ("Tidak terlaksana", the
+ * customer's word too), not "no cleaner yet" or "not checked in".
+ */
+export function orderState(
+  job: Pick<AdminJob, "cleanerName" | "checkedInAt" | "completedAt"> & { endsAt?: string },
+  stream: StreamStatus | null,
+  now?: Date,
+): OrderState {
   if (job.completedAt) return "completed";
   if (stream === "active" || stream === "weak" || stream === "disconnected") return stream;
   if (job.checkedInAt) return "inProgress";
+  if (now && job.endsAt && Date.parse(job.endsAt) <= now.getTime()) return "missed";
   return job.cleanerName ? "assigned" : "unassigned";
 }
 
 export type TimelineStep = {
-  key: "created" | "paid" | "assigned" | "checkedIn" | "weak" | "disconnected" | "completed";
+  key: "created" | "paid" | "assigned" | "checkedIn" | "weak" | "disconnected" | "missed" | "completed";
   /** done: it happened; problem: the stream's trouble now; pending: not yet. */
   state: "done" | "problem" | "pending";
   /** When it happened; null when it has not, or when the database did not keep the time (older orders). */
@@ -51,17 +60,27 @@ export type TimelineOrder = Pick<AdminOrderDetail, "status" | "createdAt" | "pai
 /**
  * The status steps: booked, paid, assigned, checked in at the address, the stream's trouble when it has
  * some (at the stream's last change, stream_sessions.updated_at), and finished. A paid order without a
- * payment time, or a cleaner assigned before the time was kept (B3), is done without a time.
+ * payment time, or a cleaner assigned before the time was kept (B3), is done without a time. A job that
+ * did not take place (`missedAt`, the window's end: nobody checked in and the window is over) ends with
+ * that step instead of the "checked in" and "finished" ones, which will never happen (2026-12-01).
  */
-export function orderTimeline(order: TimelineOrder, stream: { status: StreamStatus; updatedAt: string } | null): TimelineStep[] {
+export function orderTimeline(
+  order: TimelineOrder,
+  stream: { status: StreamStatus; updatedAt: string } | null,
+  missedAt: string | null = null,
+): TimelineStep[] {
   const paid = order.paidAt !== null || order.status === "paid";
   const assigned = order.cleanerName !== null;
   const steps: TimelineStep[] = [
     { key: "created", state: "done", at: order.createdAt },
     { key: "paid", state: paid ? "done" : "pending", at: paid ? order.paidAt : null },
     { key: "assigned", state: assigned ? "done" : "pending", at: assigned ? order.assignedAt : null },
-    { key: "checkedIn", state: order.checkedInAt ? "done" : "pending", at: order.checkedInAt },
   ];
+  if (missedAt && !order.checkedInAt && !order.completedAt) {
+    steps.push({ key: "missed", state: "problem", at: missedAt });
+    return steps;
+  }
+  steps.push({ key: "checkedIn", state: order.checkedInAt ? "done" : "pending", at: order.checkedInAt });
   if (!order.completedAt && stream && (stream.status === "weak" || stream.status === "disconnected")) {
     steps.push({ key: stream.status, state: "problem", at: stream.updatedAt });
   }
