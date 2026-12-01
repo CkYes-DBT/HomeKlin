@@ -5,6 +5,7 @@ import { Wordmark } from "@/components/brand/wordmark";
 import { LanguageSwitch } from "@/components/shell/language-switch";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Link } from "@/i18n/navigation";
+import { HeaderPhoneActions, HeaderPhoneActionsFallback } from "./header-phone-actions";
 import { landingContainer } from "./landing-layout";
 
 // In-page sections: plain anchors, the same in both languages.
@@ -23,11 +24,13 @@ const linkClass =
 // 64 px row that stays: wordmark, the in-page links in the middle, and the one primary action,
 // "Pesan sekarang". Below 1024 px the switch joins that row: the full ID | EN toggle from 640 px,
 // and on phones one link to the other language, measured to fit a 360 px row beside the wordmark
-// and the button (which drops its arrow circle there). The footer carries the help link on phones.
+// and the two links below (the pill drops its arrow circle there). The footer carries the help link on phones.
 // T5: from 640 px "Masuk" (or, once signed in, the account chip with the first name) sits before
-// "Pesan sekarang", which opens the booking flow at step 1 (/services). The 360 px row has no room for
-// "Masuk"; on phones a guest signs in with the emailed code on step 2 of booking. It reads the session,
-// so it streams in behind <Suspense> and the rest of the header stays prerendered.
+// "Pesan sekarang", which opens the booking flow at step 1 (/services). On phones (below 640 px) a visitor
+// gets "Masuk" and "Daftar" in that place instead (./header-phone-actions.tsx; the hero still has the big
+// "Pesan sekarang"), and a signed-in user keeps "Pesan sekarang". The session is read behind <Suspense>,
+// so the rest of the header stays prerendered. Each part is shown by its own wrapper, and the hidden
+// ones are display: none, so a screen reader meets one of each.
 export function MarketingHeader() {
   const t = useTranslations("MarketingHeader");
   return (
@@ -62,7 +65,7 @@ export function MarketingHeader() {
               ))}
             </ul>
           </nav>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <div className="flex sm:hidden">
               <LanguageSwitch palette="forest" compact />
             </div>
@@ -74,9 +77,16 @@ export function MarketingHeader() {
                 <AccountSlot palette="forest" showName />
               </Suspense>
             </div>
-            <ButtonLink href="/services" variant="forest" hideArrowOnPhones>
-              {t("cta")}
-            </ButtonLink>
+            <div className="hidden sm:flex">
+              <ButtonLink href="/services" variant="forest">
+                {t("cta")}
+              </ButtonLink>
+            </div>
+            <div className="flex sm:hidden">
+              <Suspense fallback={<HeaderPhoneActionsFallback />}>
+                <HeaderPhoneActions />
+              </Suspense>
+            </div>
           </div>
         </div>
       </div>

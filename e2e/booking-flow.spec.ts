@@ -71,7 +71,12 @@ test.describe("Pesan sekarang on the landing page", () => {
     test(`opens step 1, focused, and ${language.back} leads back to the landing page (${language.prefix || "/"})`, async ({ page }) => {
       const landing = language.prefix || "/";
       await page.goto(landing);
-      await page.getByRole("banner").getByRole("link", { name: language.cta }).click();
+      // A visitor's phone header has "Masuk" and "Daftar" instead; the hero's button is the first order button.
+      const order = () => {
+        const phone = (page.viewportSize()?.width ?? 1280) < 640;
+        return (phone ? page.getByRole("main").getByRole("link", { name: language.cta }) : page.getByRole("banner").getByRole("link", { name: language.cta })).first();
+      };
+      await order().click();
 
       await expect(page).toHaveURL(`${language.prefix}/services`);
       await expect(page.getByRole("heading", { level: 1, name: language.heading })).toBeVisible();
@@ -80,7 +85,7 @@ test.describe("Pesan sekarang on the landing page", () => {
 
       await pressBack(page, language.back);
       await expect(page).toHaveURL(landing);
-      await expect(page.getByRole("banner").getByRole("link", { name: language.cta })).toBeVisible();
+      await expect(order()).toBeVisible();
     });
   }
 });

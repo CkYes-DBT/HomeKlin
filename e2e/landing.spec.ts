@@ -62,7 +62,9 @@ test.describe("landing page", () => {
   test("sends every order button to the first step of booking, the service and the time", async ({ page }) => {
     await page.goto("/");
     const ctas = page.getByRole("link", { name: "Pesan sekarang" });
-    expect(await ctas.count()).toBeGreaterThanOrEqual(3);
+    // Header, hero and closing band; on a phone a visitor's header has "Masuk" and "Daftar" instead.
+    const phone = (page.viewportSize()?.width ?? 1280) < 640;
+    expect(await ctas.count()).toBeGreaterThanOrEqual(phone ? 2 : 3);
     for (const cta of await ctas.all()) {
       await expect(cta).toHaveAttribute("href", "/services");
     }

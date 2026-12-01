@@ -118,7 +118,6 @@
     "lead": "Pilih layanan dan jam di area Anda, bayar di muka, lalu tonton Petugas HomeKlin bekerja dari ponsel Anda.",
     "cta": "Pesan sekarang",
     "prices": "Lihat harga",
-    "haveAccount": "Sudah punya akun?",
     "photoAlt": "Petugas kebersihan mengelap meja dapur"
   },
   "HeroJobCard": {
@@ -2010,6 +2009,7 @@
   },
   "AccountChip": {
     "signIn": "Masuk",
+    "signUp": "Daftar",
     "account": "{name}, akun Anda",
     "accountNoName": "Akun Anda",
     "dashboard": "{name}, dasbor Anda",

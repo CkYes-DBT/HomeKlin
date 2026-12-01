@@ -19,5 +19,8 @@ test("hides the utility bar and keeps the header to one 64 px row", async ({ pag
   await page.goto("/");
   const header = await page.getByRole("banner").boundingBox();
   expect(header?.height).toBeLessThanOrEqual(65);
-  await expect(page.getByRole("banner").getByRole("link", { name: "Pesan sekarang" })).toBeVisible();
+  // A visitor's phone header has "Masuk" and "Daftar" in place of "Pesan sekarang" (landing-signin.mobile.spec.ts).
+  await expect(page.getByRole("banner").getByRole("link", { name: "Masuk", exact: true })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Daftar", exact: true })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Pesan sekarang" })).toHaveCount(0);
 });

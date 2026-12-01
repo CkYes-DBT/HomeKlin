@@ -118,7 +118,6 @@
     "lead": "Choose a service and a time in your area, pay upfront, then watch your HomeKlin cleaner work from your phone.",
     "cta": "Book now",
     "prices": "See prices",
-    "haveAccount": "Already have an account?",
     "photoAlt": "A cleaner wiping a kitchen counter"
   },
   "HeroJobCard": {
@@ -2010,6 +2009,7 @@
   },
   "AccountChip": {
     "signIn": "Log in",
+    "signUp": "Sign up",
     "account": "{name}, your account",
     "accountNoName": "Your account",
     "dashboard": "{name}, your dashboard",

@@ -76,12 +76,13 @@ for (const { path, label, cta } of landing) {
     });
   }
 
-  test(`the landing header at ${path} keeps its 360 px row for the wordmark, language and "${cta}"`, async ({
+  test(`the landing header at ${path} offers "${label}" instead of "${cta}" on a 360 px phone`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(path);
-    await expect(page.getByRole("banner").getByRole("link", { name: label, exact: true })).toBeHidden();
+    await expect(page.getByRole("banner").getByRole("link", { name: label, exact: true })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: cta })).toBeHidden(); // the header has "Masuk" and "Daftar" there
     await expectNoHorizontalScroll(page, 360);
   });
 }

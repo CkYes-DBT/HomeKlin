@@ -3,7 +3,7 @@ import { signedInAs } from "./setup/auth-state";
 
 // T4 on a 360 px phone: the language switch fits the existing bars without a second row
 // (markdown/design.md, Layout). The landing header keeps one 64 px row with the wordmark, a compact
-// link to the other language and "Pesan sekarang"; the cleaner and customer app bars carry the full
+// link to the other language and, for a visitor, "Masuk" and "Daftar"; the cleaner and customer app bars carry the full
 // ID | EN toggle (the customer's since the UX audit of 2026-11-18, e2e/language-customer-bar.spec.ts);
 // the back office puts it in its menu, under the sections.
 // Public pages are checked signed out; the cleaner app and the back office by a signed-in user with
@@ -31,11 +31,11 @@ async function expectOneRow(locators: Locator[]) {
   }
 }
 
-for (const { path, cta, other, group } of [
-  { path: "/", cta: "Pesan sekarang", other: "EN English", group: "Bahasa" },
-  { path: "/en", cta: "Book now", other: "ID Bahasa Indonesia", group: "Language" },
+for (const { path, signIn, signUp, other, group } of [
+  { path: "/", signIn: "Masuk", signUp: "Daftar", other: "EN English", group: "Bahasa" },
+  { path: "/en", signIn: "Log in", signUp: "Sign up", other: "ID Bahasa Indonesia", group: "Language" },
 ]) {
-  test(`keeps the landing header at ${path} to one row with the wordmark, the language link and the CTA`, async ({
+  test(`keeps the landing header at ${path} to one row with the wordmark, the language link and the sign-in links`, async ({
     page,
   }) => {
     await page.goto(path);
@@ -46,7 +46,8 @@ for (const { path, cta, other, group } of [
     await expectOneRow([
       banner.getByRole("link", { name: "HomeKlin" }),
       language,
-      banner.getByRole("link", { name: cta }),
+      banner.getByRole("link", { name: signIn, exact: true }),
+      banner.getByRole("link", { name: signUp, exact: true }),
     ]);
     const target = await box(language);
     expect(target.width).toBeGreaterThanOrEqual(44);
