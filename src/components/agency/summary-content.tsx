@@ -25,7 +25,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { chartBuckets } from "@/components/owner/numbers";
 import { dailySeries, formatAgencyDate, incomingCounts, parseDays, type DailyFee } from "./agency-views";
 import { FilterLinks, Panel } from "./agency-ui";
-import { AutoRefresh } from "./auto-refresh";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { NoAgency } from "./no-agency";
 import { jakartaToday } from "./schedule-time";
 

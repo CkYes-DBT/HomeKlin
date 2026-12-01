@@ -15,7 +15,7 @@ import { incomingCounts, incomingJobs, incomingOrder, incomingTabs, matchesSearc
 import { CountTile, DetailArrow, FilterLinks, Initials, JobStatus, SearchField } from "./agency-ui";
 import { AssignCell } from "./assign-cell";
 import { AssignNotice } from "./assign-notice";
-import { AutoRefresh } from "./auto-refresh";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { NoAgency } from "./no-agency";
 import { panel } from "./styles";
 

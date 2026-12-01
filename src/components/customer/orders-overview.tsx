@@ -2,6 +2,7 @@ import { ArrowRight, Check, ChevronRight, ClipboardList, History, Lock } from "l
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Link } from "@/i18n/navigation";
@@ -37,6 +38,8 @@ export async function OrdersOverview({ orders, serviceName, account, now }: Orde
 
   return (
     <div className="flex flex-col gap-6 md:gap-7">
+      {/* A cleaner assigned or a check-in shows without a reload (2026-12-01). */}
+      <AutoRefresh />
       <header className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className={flowPageTitle}>{t("title")}</h1>

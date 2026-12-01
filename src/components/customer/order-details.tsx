@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { OrderReview } from "@/components/reviews/order-review";
 import { canReview } from "@/components/reviews/rating";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { ClientMessages } from "@/i18n/client-messages";
 import { Link } from "@/i18n/navigation";
 import type { CustomerOrder } from "@/lib/booking/orders";
@@ -83,6 +84,8 @@ export async function OrderDetails({ order, serviceName, duration, areaName, now
 
   return (
     <div className="flex flex-col gap-5">
+      {/* Only before the job starts: a live view or a replay is never disturbed. */}
+      {(paid && (stage === "paid" || stage === "assigned")) || awaitingPayment ? <AutoRefresh /> : null}
       <BackToList toHome={fromHome} />
       {paid ? <OrderHero order={order} serviceName={service} arrival={words.arrival(order)} now={now} /> : null}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-6">

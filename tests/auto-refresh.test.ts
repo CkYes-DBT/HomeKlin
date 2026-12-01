@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refreshEveryMs, shouldRefresh } from "@/components/agency/auto-refresh-rules";
+import { refreshEveryMs, shouldRefresh } from "@/components/ui/auto-refresh-rules";
 
 // The agency's incoming-work pages reload their data on their own (2026-12-01), but never while the
 // agency is choosing, typing or saving, nor while the page is hidden or offline.

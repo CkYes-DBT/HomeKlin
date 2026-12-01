@@ -1,4 +1,4 @@
-// When the agency's incoming-work pages may reload themselves (2026-12-01): a new order should show up
+// When a page of incoming work or orders may reload themselves (2026-12-01): a new order should show up
 // without the agency pressing reload, but never while it is choosing a cleaner, typing in the search, or
 // waiting for an assignment to be saved. Pure, so tests/auto-refresh.test.ts can pin every case; the
 // client component (./auto-refresh.tsx) only reads the page and calls this.
