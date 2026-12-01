@@ -38,7 +38,8 @@ describe("the assigned time", { timeout: 60_000 }, () => {
   });
 
   it("moves to the time of a new assignment when the agency gives the job to another cleaner", async () => {
-    const job = await world.job({ startsAt: new Date(Date.now() + hours(6)), cleaner: null });
+    // Far from the first test's job (+5 h): one cleaner cannot have two jobs at the same time (cleaner_busy).
+    const job = await world.job({ startsAt: new Date(Date.now() + hours(20)), cleaner: null });
     expect((await assign(job)).error).toBeNull();
     const first = (await listAgencyJobs(world.users.agencyA.client)).find((row) => row.id === job)?.assignedAt;
     await new Promise((resolve) => setTimeout(resolve, 1100));
