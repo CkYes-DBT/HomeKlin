@@ -1,10 +1,10 @@
 import { ArrowLeft, CircleAlert, LogIn, MessageCircleOff, UserRoundX } from "lucide-react";
 import { unstable_rethrow } from "next/navigation";
+import { BackLink } from "@/components/ui/back-link";
 import { getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ClientMessages } from "@/i18n/client-messages";
-import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { roleHome } from "@/lib/auth/roles";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -138,12 +138,12 @@ export async function CustomerTicket({ ticketId }: { ticketId: string }) {
 
 function BackToHelp({ label }: { label: string }) {
   return (
-    <Link
+    <BackLink
       href="/support"
       className="inline-flex min-h-touch w-fit items-center gap-2 rounded-sm pr-3 text-sm font-semibold text-primary underline-offset-4 transition-colors duration-150 ease-out-quart hover:underline active:text-band"
     >
       <ArrowLeft className="size-4.5 shrink-0" aria-hidden="true" />
       {label}
-    </Link>
+    </BackLink>
   );
 }

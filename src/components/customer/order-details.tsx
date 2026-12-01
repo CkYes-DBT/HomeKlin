@@ -1,5 +1,6 @@
 import { ArrowLeft, CircleHelp } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { BackLink } from "@/components/ui/back-link";
 import type { ReactNode } from "react";
 import { OrderReview } from "@/components/reviews/order-review";
 import { canReview } from "@/components/reviews/rating";
@@ -215,9 +216,9 @@ export async function BackToList({ toHome = false }: { toHome?: boolean }) {
     </>
   );
   return toHome ? (
-    <Link href="/home" className={className}>
+    <BackLink href="/home" className={className}>
       {label}
-    </Link>
+    </BackLink>
   ) : (
     <BackToHistoryLink className={className}>{label}</BackToHistoryLink>
   );

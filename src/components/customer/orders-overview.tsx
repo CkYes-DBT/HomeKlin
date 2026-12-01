@@ -12,6 +12,7 @@ import { flowAccentButton, flowCard, flowCardTitle, flowPageTitle, flowTextLink 
 import { initialsOf } from "./job-progress";
 import { HelpCard } from "./order-details";
 import { OrderList } from "./order-list";
+import { withOrigin } from "./order-back";
 import { getOrderWords } from "./order-status";
 import { PointsCard } from "./points-card";
 import { splitOrders } from "./orders-overview-data";
@@ -91,7 +92,7 @@ export async function OrdersOverview({ orders, serviceName, account, now }: Orde
                     <span>{t("recordingLater")}</span>
                   </p>
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <Link href={`/orders/live?order=${order.id}`} className={flowAccentButton}>
+                    <Link href={withOrigin(`/orders/live?order=${order.id}`, "home")} className={flowAccentButton}>
                       {t("watch")}
                       <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
                     </Link>
@@ -175,7 +176,7 @@ export async function OrdersOverview({ orders, serviceName, account, now }: Orde
                 </li>
               ))}
             </ul>
-            <Link href="/orders/recording" className={`${flowTextLink} mt-3`}>
+            <Link href={withOrigin("/orders/recording", "home")} className={`${flowTextLink} mt-3`}>
               {t("seeRecordings")}
             </Link>
           </section>

@@ -1,7 +1,7 @@
 import { ChevronLeft, UserRound } from "lucide-react";
 import Image from "next/image";
+import { BackLink } from "@/components/ui/back-link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import type { CustomerOrder } from "@/lib/booking/orders";
 import { formatJakartaTime } from "@/lib/catalog/slots-days";
 import { flowCard, flowCardTitle, flowPageTitle } from "./flow-styles";
@@ -14,13 +14,13 @@ import { initialsOf } from "./job-progress";
 export function OrderSubpageHeader({ back, title, lead }: { back: { href: string; label: string }; title: string; lead: string }) {
   return (
     <header className="flex flex-col gap-2">
-      <Link
+      <BackLink
         href={back.href}
         className="inline-flex min-h-touch w-fit items-center gap-1.5 rounded-sm text-sm font-semibold text-primary underline-offset-4 transition-colors duration-150 ease-out-quart hover:underline active:text-band"
       >
         <ChevronLeft className="size-4.5 shrink-0" aria-hidden="true" />
         {back.label}
-      </Link>
+      </BackLink>
       <h1 className={flowPageTitle}>{title}</h1>
       <p className="text-ink-muted md:text-body-lg">{lead}</p>
     </header>

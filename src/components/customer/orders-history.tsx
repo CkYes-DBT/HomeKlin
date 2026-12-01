@@ -8,6 +8,7 @@ import type { CustomerOrder } from "@/lib/booking/orders";
 import { formatJakartaTime } from "@/lib/catalog/slots-days";
 import { formatRupiah } from "@/lib/format";
 import { flowCard, flowCardTitle, flowNote, flowNoteIcon, flowPageTitle, flowTextLink } from "./flow-styles";
+import { withOrigin } from "./order-back";
 import { HelpCard } from "./order-details";
 import { recordingWords, RecordingLine } from "./order-list";
 import { orderStage } from "./order-stage";
@@ -212,7 +213,7 @@ export async function OrdersHistory({ orders, serviceName, now, filter, month }:
                 {tOverview("recordingTitle")}
               </h2>
               <p className="mt-2 text-sm text-ink-muted">{tOverview("recordingFacts.kept")}</p>
-              <Link href="/orders/recording" className={`${flowTextLink} mt-3`}>
+              <Link href={withOrigin("/orders/recording", "history")} className={`${flowTextLink} mt-3`}>
                 {tOverview("seeRecordings")}
               </Link>
             </section>

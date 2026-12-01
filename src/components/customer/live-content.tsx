@@ -9,6 +9,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseOpenedOrderId } from "./booking-query";
 import { flowCard, flowOutlineButton, flowPageTitle } from "./flow-styles";
 import { HelpCard } from "./order-details";
+import { originHref, parseOrigin } from "./order-back";
 import { OrderLive } from "./order-live";
 import { CleanerCard, OrderSubpageHeader } from "./order-subpage";
 import { OrderTimelineCard } from "./order-timeline-card";
@@ -24,8 +25,10 @@ type SearchParams = Record<string, string | string[] | undefined>;
 // yet streaming says the cleaner has not started (./order-live.tsx, which asks the server again). The
 // stream rules are unchanged: watchStream decides on the server.
 export async function LiveContent({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const orderId = parseOpenedOrderId(await searchParams);
-  const [locale, t] = await Promise.all([getLocale(), getTranslations("LiveStream")]);
+  const params = await searchParams;
+  const orderId = parseOpenedOrderId(params);
+  const origin = parseOrigin(params.from);
+  const [locale, t, tOrders] = await Promise.all([getLocale(), getTranslations("LiveStream"), getTranslations("OrdersPage")]);
 
   let orders: CustomerOrder[];
   let serviceName: string | undefined;
@@ -42,11 +45,12 @@ export async function LiveContent({ searchParams }: { searchParams: Promise<Sear
 
   const order = orders.find((candidate) => candidate.id === orderId);
   if (!order || order.status !== "paid") return <LiveRefused />;
+  const back = { href: originHref(origin, order.id), label: origin === "home" ? tOrders("backToHome") : origin === "history" ? tOrders("backToList") : t("backToCode", { code: order.orderCode }) };
 
   return (
     <div className="flex flex-col gap-6 md:gap-7">
       <OrderSubpageHeader
-        back={{ href: `/orders?order=${order.id}`, label: t("backToCode", { code: order.orderCode }) }}
+        back={back}
         title={t("pageTitle")}
         lead={t("lead", { service: serviceName ?? t("serviceFallback"), address: order.address })}
       />

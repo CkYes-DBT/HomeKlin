@@ -1,7 +1,7 @@
 "use client";
 
+import { BackLink } from "@/components/ui/back-link";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { Link } from "@/i18n/navigation";
 
 // "Kembali ke riwayat pesanan" returns to the month and filter the customer was looking at (QA
 // 2026-11-29, CUS_022). The history page notes its own address in this tab; an order's page reads it.
@@ -36,8 +36,8 @@ function remembered(): string {
 export function BackToHistoryLink({ className, children }: { className: string; children: ReactNode }) {
   const href = useSyncExternalStore(subscribe, remembered, () => "/orders");
   return (
-    <Link href={href} className={className}>
+    <BackLink href={href} className={className}>
       {children}
-    </Link>
+    </BackLink>
   );
 }
