@@ -3,6 +3,7 @@
 import { CircleAlert, CircleStop, LoaderCircle, Play, RotateCw, Video, WifiOff, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useWeakSignal, WeakLoading } from "@/components/stream/use-weak-signal";
 import { coveredBy, useFeedCard } from "./feed-card";
 
 // One feed's video on the admin monitor (T25): the short-lived link the server made for this admin
@@ -61,6 +62,7 @@ export function FeedVideo({ orderId, src: firstSrc, initialProblem, label }: Fee
   const [started, setStarted] = useState(false);
   const needsPlay = (reduced || blocked) && !started;
   const retriedOnItsOwn = useRef(false);
+  const weak = useWeakSignal(video, status === "weak");
 
   async function reload() {
     setReloading(true);
@@ -149,6 +151,7 @@ export function FeedVideo({ orderId, src: firstSrc, initialProblem, label }: Fee
           autoPlay
           preload="metadata"
           aria-label={label}
+          {...weak.videoProps}
           aria-hidden={showing ? undefined : true}
           onError={handleError}
           className="absolute inset-0 size-full object-cover [&:fullscreen]:object-contain"
@@ -182,6 +185,7 @@ export function FeedVideo({ orderId, src: firstSrc, initialProblem, label }: Fee
           </>
         ) : null}
       </div>
+      <WeakLoading show={showing && !needsPlay && weak.stalled} label={t("buffering")} />
       {showing && needsPlay ? (
         <button
           type="button"
