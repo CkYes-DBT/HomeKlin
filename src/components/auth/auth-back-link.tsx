@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { parseOrderQuery, serviceStepHref } from "@/components/customer/order-query";
 import { BackLink } from "@/components/ui/back-link";
 
-type Props = { home: string; services: string; className: string };
+type Props = { home: string; services: string; support: string; className: string };
 
 /** The choice of service and time the sign-in page was reached from (?next=/pesan?...), or null. */
 export function orderingFrom(next: string | null): string | null {
@@ -14,9 +14,11 @@ export function orderingFrom(next: string | null): string | null {
 }
 
 // The sign-in pages' way back (2026-12-01): to the choice of service, kept in the address, for a visitor who
-// was ordering; the landing page for anyone else.
-export function AuthBackLink({ home, services, className }: Props) {
-  const ordering = orderingFrom(useSearchParams().get("next"));
+// was ordering, or to the help page for one who came to ask; the landing page for anyone else.
+export function AuthBackLink({ home, services, support, className }: Props) {
+  const next = useSearchParams().get("next");
+  const ordering = orderingFrom(next);
+  if (next === "/support") return <AuthBack href="/support" label={support} className={className} />;
   return <AuthBack href={ordering ?? "/"} label={ordering ? services : home} className={className} />;
 }
 

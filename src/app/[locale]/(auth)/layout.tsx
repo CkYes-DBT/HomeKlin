@@ -23,7 +23,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   // Where it leads depends on the address (?next=), known only at request time, so it streams in.
   const back = (className: string) => (
     <Suspense fallback={<AuthBack href="/" label={t("back")} className={className} />}>
-      <AuthBackLink home={t("back")} services={t("backToServices")} className={className} />
+      <AuthBackLink home={t("back")} services={t("backToServices")} support={t("backToSupport")} className={className} />
     </Suspense>
   );
   const features: { Icon: LucideIcon; label: string }[] = [

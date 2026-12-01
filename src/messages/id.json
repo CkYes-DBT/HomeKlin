@@ -309,6 +309,7 @@
     "emptyBody": "Pesanan Anda muncul di sini dengan statusnya, dari dibayar sampai selesai. Saat petugas bekerja, Anda dapat menonton siaran langsung dari halaman ini.",
     "orderLine": "Pesanan {code}",
     "orderLineWithTime": "Pesanan {code}, {arrival}",
+    "backToPayment": "Kembali ke pembayaran",
     "backToHome": "Kembali ke Beranda"
   },
   "SupportPage": {
@@ -786,6 +787,7 @@
   },
   "CleanerJobPage": {
     "title": "Pekerjaan",
+    "backHome": "Beranda",
     "back": "Pekerjaan",
     "when": "{day}, {window} WIB",
     "detailsLabel": "Rincian pekerjaan",
@@ -1943,6 +1945,7 @@
   },
   "AuthShell": {
     "homeLink": "HomeKlin, halaman depan",
+    "backToSupport": "Kembali ke Bantuan",
     "backToServices": "Kembali ke pilihan layanan",
     "back": "Kembali ke beranda",
     "panelLabel": "Tentang HomeKlin",

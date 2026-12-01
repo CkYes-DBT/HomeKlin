@@ -309,6 +309,7 @@
     "emptyBody": "Your orders appear here with their status, from paid to done. While your cleaner works, you can watch the live stream from this page.",
     "orderLine": "Order {code}",
     "orderLineWithTime": "Order {code}, {arrival}",
+    "backToPayment": "Back to the payment",
     "backToHome": "Back to Home"
   },
   "SupportPage": {
@@ -786,6 +787,7 @@
   },
   "CleanerJobPage": {
     "title": "Job",
+    "backHome": "Home",
     "back": "Jobs",
     "when": "{day}, {window} WIB",
     "detailsLabel": "Job details",
@@ -1943,6 +1945,7 @@
   },
   "AuthShell": {
     "homeLink": "HomeKlin, home page",
+    "backToSupport": "Back to help",
     "backToServices": "Back to choosing a service",
     "back": "Back to the home page",
     "panelLabel": "About HomeKlin",
