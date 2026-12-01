@@ -66,7 +66,7 @@ test.describe("the agency", () => {
 
   test("sees each of its jobs with the cleaner and where it stands; only jobs not started can be assigned", async ({ page }) => {
     // Since D2 the jobs not finished are "Pekerjaan masuk" and the finished ones "Pesanan selesai".
-    await page.goto("/agency/orders");
+    await page.goto("/agency/orders?status=all");
     const table = page.getByRole("table", { name: "Pekerjaan masuk agensi Anda" });
     await expect(table).toBeVisible();
     await expect(table.getByRole("row")).toHaveCount(4); // the header and three open jobs: only its own
@@ -97,7 +97,7 @@ test.describe("the agency", () => {
   });
 
   test("reads in English", async ({ page }) => {
-    await page.goto("/en/agency/orders");
+    await page.goto("/en/agency/orders?status=all");
     const table = page.getByRole("table", { name: "Your agency’s incoming jobs" });
     await expect(rowOf(table, address.unassigned)).toContainText("Needs a cleaner");
     await expect(rowOf(table, address.started)).toContainText("In progress");

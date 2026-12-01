@@ -1,5 +1,5 @@
 import type { AgencySlot } from "@/lib/agency/agency";
-import { jobProgress, type AgencyJob, type JobProgress } from "@/lib/jobs/jobs";
+import { jobProgress, type AgencyJob } from "@/lib/jobs/jobs";
 import { VALID_DAYS, type ValidDays } from "@/lib/payouts/schemas";
 import { backOfficeRecordingState } from "./recording-state";
 import { addDays, jakartaDateOf } from "./schedule-time";
@@ -45,32 +45,65 @@ export function chartScale(max: number): { top: number; ticks: number[] } {
   return { top, ticks: [0, top / 2, top] };
 }
 
-/** The statuses "Pekerjaan masuk" can show one at a time (?status=). An overdue job shows under "Semua" only. */
-export type IncomingStatus = Exclude<JobProgress, "completed" | "overdue">;
-const incomingStatuses: readonly IncomingStatus[] = ["unassigned", "assigned", "inProgress"];
+/**
+ * The tabs of "Pekerjaan masuk" (?status=, 2026-12-01). Every unfinished job is in exactly one of the first
+ * five: waiting for a cleaner, assigned, under way, overdue for check-out ("Belum check-out"), or over
+ * without a check-in ("Tidak terlaksana"). "all" is every unfinished job except the missed ones.
+ */
+export type IncomingStatus = "unassigned" | "assigned" | "inProgress" | "overdue" | "missed" | "all";
+/** The tabs in the order they are shown; the first is the one the page opens on. */
+export const incomingTabs: readonly IncomingStatus[] = ["unassigned", "assigned", "inProgress", "overdue", "missed", "all"];
 
-export function parseIncomingStatus(value: Param): IncomingStatus | null {
+/** The tab the address asks for; "Perlu petugas" (the work to do first) when it names none or an unknown one. */
+export function parseIncomingStatus(value: Param): IncomingStatus {
   const text = first(value);
-  return incomingStatuses.find((status) => status === text) ?? null;
+  return incomingTabs.find((status) => status === text) ?? "unassigned";
 }
 
-/** The jobs not finished yet, earliest first, optionally of one status. */
-export function incomingJobs<T extends AgencyJob>(jobs: readonly T[], status: IncomingStatus | null, now: Date): T[] {
-  return jobs
-    .filter((job) => !job.completedAt && (status === null || jobProgress(job, now) === status))
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+/** The number of an order code ("HK-1175" is 1175), or null when it is not one. */
+function orderNumber(code: string): number | null {
+  const match = /^HK-(\d+)$/.exec(code);
+  return match ? Number(match[1]) : null;
 }
 
-export type IncomingCounts = Record<IncomingStatus, number> & { completedThisWeek: number };
+/** How a tab lists its jobs: by order number or by the window's start, newest first or earliest first. */
+export type IncomingOrder = "newestOrder" | "earliestStart" | "latestStart";
 
-/** How many jobs wait for a cleaner, are assigned, are under way, and finished this Jakarta week. */
+export function incomingOrder(status: IncomingStatus): IncomingOrder {
+  if (status === "unassigned" || status === "all") return "newestOrder";
+  return status === "assigned" || status === "inProgress" ? "earliestStart" : "latestStart";
+}
+
+/**
+ * The jobs of one tab, in its own order: waiting for a cleaner and "Semua" show the newest order first
+ * (the highest order number, and the later start when a code is unreadable), assigned and under way the
+ * earliest start first, overdue and missed the latest start first. A finished job is never listed.
+ */
+export function incomingJobs<T extends AgencyJob>(jobs: readonly T[], status: IncomingStatus, now: Date): T[] {
+  const open = jobs.filter((job) => {
+    if (job.completedAt) return false;
+    const progress = jobProgress(job, now);
+    return status === "all" ? progress !== "missed" : progress === status;
+  });
+  const byStart = (a: T, b: T) => Date.parse(a.startsAt) - Date.parse(b.startsAt);
+  const order = incomingOrder(status);
+  return open.sort((a, b) => {
+    if (order === "earliestStart") return byStart(a, b);
+    if (order === "latestStart") return byStart(b, a);
+    const numberA = orderNumber(a.orderCode);
+    const numberB = orderNumber(b.orderCode);
+    return numberA !== null && numberB !== null && numberA !== numberB ? numberB - numberA : byStart(b, a);
+  });
+}
+
+export type IncomingCounts = Record<Exclude<IncomingStatus, "all">, number> & { completedThisWeek: number };
+
+/** How many jobs are in each tab (a job is in exactly one), and how many finished this Jakarta week. */
 export function incomingCounts(jobs: readonly AgencyJob[], now: Date): IncomingCounts {
   const week = jakartaWeek(now);
-  const counts: IncomingCounts = { unassigned: 0, assigned: 0, inProgress: 0, completedThisWeek: 0 };
+  const counts: IncomingCounts = { unassigned: 0, assigned: 0, inProgress: 0, overdue: 0, missed: 0, completedThisWeek: 0 };
   for (const job of jobs) {
-    // A job overdue for check-out is not under way any more; it is listed, not counted (overdue.ts).
     const progress = jobProgress(job, now);
-    if (progress === "overdue") continue;
     if (progress !== "completed") counts[progress] += 1;
     else if (job.completedAt && inWeek(jakartaDateOf(job.completedAt), week)) counts.completedThisWeek += 1;
   }

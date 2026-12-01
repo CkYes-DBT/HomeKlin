@@ -865,7 +865,8 @@
       "assigned": "Assigned",
       "inProgress": "Checked in at {time}",
       "completed": "Finished at {time}",
-      "overdue": "Not checked out"
+      "overdue": "Not checked out",
+      "missed": "Did not take place"
     },
     "noCleaner": "Not assigned",
     "serviceFallback": "Service switched off"
@@ -895,6 +896,11 @@
     "noAgencyBody": "Ask a HomeKlin admin to link your account to your agency.",
     "errorTitle": "The fee summary could not be loaded.",
     "errorBody": "Reload the page to try again. If it still fails, contact a HomeKlin admin.",
+    "waiting": {
+      "title": "{count, plural, one {# job is} other {# jobs are}} waiting for a cleaner",
+      "body": "Assign a cleaner so the customer knows who is coming.",
+      "link": "See the jobs"
+    },
     "statsLabel": "Key numbers, last {days, number} days",
     "stats": {
       "total": "Agency fees",
@@ -1084,12 +1090,16 @@
       "all": "All",
       "unassigned": "Needs a cleaner",
       "assigned": "Assigned",
-      "inProgress": "In progress"
+      "inProgress": "In progress",
+      "overdue": "Not checked out",
+      "missed": "Did not take place"
     },
     "searchLabel": "Search jobs",
     "searchPlaceholder": "Order number, service, address, cleaner",
     "searchSubmit": "Search",
     "count": "{count, plural, =0 {No jobs} one {# job} other {# jobs}}, earliest first",
+    "countNewest": "{count, plural, =0 {No jobs} one {# job} other {# jobs}}, newest order first",
+    "countLatest": "{count, plural, =0 {No jobs} one {# job} other {# jobs}}, latest schedule first",
     "countSearch": "{count, plural, =0 {No jobs} one {# job} other {# jobs}} for “{query}”",
     "searchEmptyTitle": "No matching jobs",
     "searchEmptyBody": "Try other words, or clear the search to see every job.",
@@ -1097,6 +1107,8 @@
     "emptyBody": "Paid jobs routed to your agency appear here. From this page you assign a cleaner.",
     "filterEmptyTitle": "No jobs with this status",
     "filterEmptyBody": "Choose All to see every job that is not finished.",
+    "missedNote": "The time of these jobs has passed and no cleaner checked in. A cleaner can no longer be assigned.",
+    "overdueNote": "The cleaner checked in but has not checked out since the time ended. Contact the cleaner.",
     "caption": "Your agency’s incoming jobs",
     "table": {
       "order": "Order",
@@ -1107,6 +1119,7 @@
       "fee": "Agency fee"
     },
     "serviceFallback": "Service no longer offered",
+    "noCleaner": "No cleaner yet",
     "change": "Change",
     "changeFor": "Change cleaner {name}",
     "whenValue": "{day}, {window} WIB",
@@ -1116,7 +1129,8 @@
       "assigned": "Assigned",
       "inProgress": "In progress",
       "completed": "Completed",
-      "overdue": "Not checked out"
+      "overdue": "Not checked out",
+      "missed": "Did not take place"
     },
     "detailFor": "See details of {service}, {day}",
     "assign": {
@@ -1125,6 +1139,7 @@
       "submit": "Assign",
       "pending": "Assigning…",
       "done": "Assigned to {name}.",
+      "doneOrder": "{code} is assigned to {name}.",
       "noCleaners": "No cleaners yet.",
       "addCleaners": "Add cleaners",
       "errors": {
@@ -1132,6 +1147,8 @@
         "notFound": "This order can no longer be found. Reload the page.",
         "cleanerNotFound": "Choose one of your agency’s cleaners.",
         "started": "The cleaner has checked in, so the cleaner can no longer be changed.",
+        "ended": "The time of this job has passed, so a cleaner can no longer be assigned.",
+        "busy": "This cleaner already has another job at the same time. Choose another cleaner.",
         "unavailable": "The assignment could not be saved. Try again in a moment."
       }
     },
@@ -1217,6 +1234,7 @@
     "cleanerTitle": "Cleaner",
     "ownCleaner": "Your agency’s cleaner",
     "noCleaner": "No cleaner yet",
+    "missedCleaner": "The time of this job has passed and no cleaner checked in, so a cleaner can no longer be assigned.",
     "stepsTitle": "Job status",
     "steps": {
       "assigned": "Assigned",
@@ -1230,7 +1248,8 @@
       "assigned": "Assigned",
       "inProgress": "In progress",
       "completed": "Completed",
-      "overdue": "Not checked out"
+      "overdue": "Not checked out",
+      "missed": "Did not take place"
     },
     "recordingTitle": "Job recording",
     "loading": "Loading the video…",
@@ -1244,6 +1263,7 @@
     "recordingAfter": "The recording is available for 7 days once the job is finished.",
     "liveNone": "There is no live view for this job yet.",
     "liveLater": "The live view starts when the cleaner checks in at the address.",
+    "liveMissed": "This job did not take place, so there is no live view.",
     "noNote": "No note.",
     "feeEstimate": "{fee} (estimate, final after the cleaner checks out)"
   },

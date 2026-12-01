@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, CircleDashed, ClockAlert, Search, UserCheck, type LucideIcon } from "lucide-react";
+import { ArrowRight, CalendarX, CircleCheck, CircleDashed, ClockAlert, Search, UserCheck, type LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { initialsOf } from "@/components/auth/user-avatar";
 import { StatusPill } from "@/components/back-office/status-pill";
@@ -64,6 +64,8 @@ const jobPills: Record<Exclude<JobProgress, "inProgress">, { Icon: LucideIcon; p
   assigned: { Icon: UserCheck, pill: "bg-info-surface text-info" },
   // Checked in, never checked out, hours past the window: a problem to follow up, not a live job.
   overdue: { Icon: ClockAlert, pill: "bg-warning-surface text-warning" },
+  // The window is over and nobody checked in: it did not take place, a calm neutral word (as for the customer).
+  missed: { Icon: CalendarX, pill: "bg-sunken text-ink-muted" },
   completed: { Icon: CircleCheck, pill: "bg-info-surface text-info" },
 };
 
@@ -81,7 +83,7 @@ export function JobStatus({ progress, label }: { progress: JobProgress; label: s
   return <StatusPill Icon={Icon} pill={pill} label={label} />;
 }
 
-export type FilterOption = { key: string; label: string; href: string | { pathname: string; query: Record<string, string> }; current: boolean };
+export type FilterOption = { key: string; label: string; /** How many jobs the filter holds, shown after its name. */ count?: number; href: string | { pathname: string; query: Record<string, string> }; current: boolean };
 
 /**
  * The segmented toggle (design.md, Segmented toggle) as links, so a filter or a range is an address
@@ -102,6 +104,12 @@ export function FilterLinks({ label, options }: { label: string; options: readon
             >
               <span className="inline-flex min-h-9 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap text-ink transition-colors duration-150 ease-out-quart group-hover:bg-sunken group-active:bg-lime-wash group-aria-[current=true]:bg-primary group-aria-[current=true]:text-on-primary">
                 {option.label}
+                {option.count === undefined ? null : (
+                  <>
+                    {" "}
+                    <span className="ml-1 font-medium tabular-nums opacity-80">{option.count}</span>
+                  </>
+                )}
               </span>
             </Link>
           </li>

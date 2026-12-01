@@ -8,6 +8,7 @@ import { secondaryButton } from "./styles";
 
 type AssignCellProps = {
   orderId: string;
+  orderCode: string;
   cleaners: readonly { id: string; fullName: string }[];
   cleanerId: string | null;
   cleanerName: string | null;
@@ -18,11 +19,11 @@ type AssignCellProps = {
 // opens the same control. It stays one component in one place, so after a change (the page refreshes
 // with the new cleaner) the control and its confirmation stay on screen instead of folding away.
 // Needs the AgencyOrdersPage client messages.
-export function AssignCell({ orderId, cleaners, cleanerId, cleanerName }: AssignCellProps) {
+export function AssignCell({ orderId, orderCode, cleaners, cleanerId, cleanerName }: AssignCellProps) {
   const t = useTranslations("AgencyOrdersPage");
   const [editing, setEditing] = useState(cleanerName === null);
 
-  if (editing || !cleanerName) return <AssignCleaner orderId={orderId} cleaners={cleaners} cleanerId={cleanerId} />;
+  if (editing || !cleanerName) return <AssignCleaner orderId={orderId} orderCode={orderCode} cleaners={cleaners} cleanerId={cleanerId} />;
   return (
     <span className="flex min-w-0 items-center justify-between gap-3">
       <span className="flex min-w-0 items-center gap-2.5">

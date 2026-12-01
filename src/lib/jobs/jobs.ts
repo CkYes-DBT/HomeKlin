@@ -204,11 +204,17 @@ export async function getMyCleanerProfile(client: SupabaseClient): Promise<Clean
 }
 
 /** Where a job stands, for every role's status line. */
-export type JobProgress = "unassigned" | "assigned" | "inProgress" | "overdue" | "completed";
+export type JobProgress = "unassigned" | "assigned" | "inProgress" | "overdue" | "missed" | "completed";
 
 /**
  * Where a job stands. Given `now` and the window's end, a job checked in to but not checked out hours
- * after its window is "overdue" ("Belum check-out", src/lib/jobs/overdue.ts, 2026-11-20), not under way.
+ * after its window is "overdue" ("Belum check-out", src/lib/jobs/overdue.ts, 2026-11-20), not under way;
+ * and a job nobody checked in to whose window is over is "missed" ("Tidak terlaksana", 2026-12-01): the
+ * customer reads the same (src/components/customer/order-stage.ts), the cleaner can no longer check in
+ * (check_in: too_late) and the agency can no longer assign a cleaner (assign_cleaner: job_ended). The
+ * window is over at its end itself (ends_at <= now), the moment assign_cleaner refuses it; check_in
+ * refuses one millisecond later (now > ends_at), which no person can tell apart. Without `now` or the
+ * window's end (the customer's order page) the answer is as before.
  */
 export function jobProgress(
   job: { cleanerName: string | null; checkedInAt: string | null; completedAt: string | null; endsAt?: string },
@@ -216,6 +222,7 @@ export function jobProgress(
 ): JobProgress {
   if (job.completedAt) return "completed";
   if (job.checkedInAt) return now && job.endsAt && checkOutOverdue({ ...job, endsAt: job.endsAt }, now) ? "overdue" : "inProgress";
+  if (now && job.endsAt && Date.parse(job.endsAt) <= now.getTime()) return "missed";
   return job.cleanerName ? "assigned" : "unassigned";
 }
 

@@ -5,37 +5,44 @@ import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useId, useState, type FormEvent } from "react";
 import { useResultKey } from "@/components/admin/form-fields";
 import { Link } from "@/i18n/navigation";
-import { assignCleaner, type JobFailureKey } from "@/lib/jobs/actions";
+import { assignCleaner, type AssignFailureKey } from "@/lib/jobs/actions";
 import { ActionFeedback } from "./action-feedback";
+import { useAssignNotice } from "./assign-notice";
 import { primaryButton, rowControl } from "./styles";
 
 type AssignCleanerProps = {
   orderId: string;
+  orderCode: string;
   /** The agency's own cleaners, by name. */
   cleaners: readonly { id: string; fullName: string }[];
   /** Who is assigned now, if anyone. */
   cleanerId: string | null;
 };
 
-type State = { formError?: JobFailureKey; assigned?: string } | null;
+type State = { formError?: AssignFailureKey; assigned?: string } | null;
 
-const shownErrors = ["notAllowed", "notFound", "cleanerNotFound", "started"] as const;
+const shownErrors = ["notAllowed", "notFound", "cleanerNotFound", "started", "ended", "busy"] as const;
 type ShownError = (typeof shownErrors)[number] | "unavailable";
-const shown = (key: JobFailureKey): ShownError => (shownErrors as readonly string[]).includes(key) ? (key as ShownError) : "unavailable";
+const shown = (key: AssignFailureKey): ShownError => (shownErrors as readonly string[]).includes(key) ? (key as ShownError) : "unavailable";
 
 // "Tugaskan" on a job that has not started (T28): one of the agency's own cleaners, chosen from a native
 // select, and a button. assignCleaner (src/lib/jobs/actions.ts) checks the role, and the database checks
 // that the job and the cleaner are this agency's and that nobody has checked in yet; a refusal comes back
 // as words under the control. The choice is kept after an answer; the table then shows the new status.
-export function AssignCleaner({ orderId, cleaners, cleanerId }: AssignCleanerProps) {
+// In a list the confirmation stands above it (./assign-notice.tsx), since the row may leave the list.
+export function AssignCleaner({ orderId, orderCode, cleaners, cleanerId }: AssignCleanerProps) {
   const t = useTranslations("AgencyOrdersPage.assign");
   const id = useId();
+  const announce = useAssignNotice();
   const [choice, setChoice] = useState(cleanerId ?? "");
   const [state, formAction, pending] = useActionState(async (previous: State, formData: FormData): Promise<State> => {
     void previous;
     const result = await assignCleaner(null, formData);
     if (!result?.ok) return { formError: result?.formError ?? "unavailable" };
-    return { assigned: String(formData.get("cleanerId") ?? "") };
+    const assigned = String(formData.get("cleanerId") ?? "");
+    const name = cleaners.find((cleaner) => cleaner.id === assigned)?.fullName;
+    if (name) announce?.(orderCode, name);
+    return { assigned };
   }, null);
   const resultKey = useResultKey(state);
 
@@ -94,7 +101,7 @@ export function AssignCleaner({ orderId, cleaners, cleanerId }: AssignCleanerPro
       </div>
       <ActionFeedback
         error={state?.formError ? t(`errors.${shown(state.formError)}`) : undefined}
-        done={assignedName && !pending ? t("done", { name: assignedName }) : undefined}
+        done={assignedName && !pending && !announce ? t("done", { name: assignedName }) : undefined}
         resultKey={resultKey}
         size="compact"
       />

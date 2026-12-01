@@ -43,6 +43,10 @@ const address = {
   finished: "Jl. Uji Rekaman No. 3, Cakung, Jakarta Timur",
   expired: "Jl. Uji Kedaluwarsa No. 4, Cakung, Jakarta Timur",
   none: "Jl. Uji Tanpa Rekaman No. 5, Cakung, Jakarta Timur",
+  waiting: "Jl. Uji Menunggu No. 7, Cakung, Jakarta Timur",
+  missed: "Jl. Uji Terlewat No. 8, Cakung, Jakarta Timur",
+  fresh: "Jl. Uji Pesanan Baru No. 9, Cakung, Jakarta Timur",
+  ending: "Jl. Uji Jadwal Berakhir No. 10, Cakung, Jakarta Timur",
   other: "Jl. Uji Agensi Lain No. 6, Cakung, Jakarta Timur",
 };
 
@@ -72,6 +76,9 @@ test.beforeAll(async ({ browser, baseURL }) => {
   const otherCleaner = await world.cleaner(other.id, "Uji Petugas Lain");
 
   jobs.open = (await world.job({ agencyId: agency.id, cleaner: null, startsIn: 180, address: address.open })).id;
+  jobs.waiting = (await world.job({ agencyId: agency.id, cleaner: null, startsIn: 240, address: address.waiting })).id;
+  // A job whose time passed with nobody assigned or checked in: it did not take place (2026-12-01).
+  jobs.missed = (await world.job({ agencyId: agency.id, cleaner: null, startsIn: -500, address: address.missed })).id;
   jobs.live = (await world.job({ agencyId: agency.id, cleaner: ownCleaner, startsIn: -30, address: address.live, checkedInMinutesAgo: 20 })).id;
   jobs.finished = (await world.job({ agencyId: agency.id, cleaner: ownCleaner, startsIn: -200, address: address.finished, completedMinutesAgo: 30 })).id;
   jobs.expired = (await world.job({ agencyId: agency.id, cleaner: ownCleaner, startsIn: -300, address: address.expired, completedMinutesAgo: 120 })).id;
@@ -300,11 +307,22 @@ test.describe("the agency", () => {
     await expect(row).toContainText(/Rp\s105\.000\s*perkiraan/);
     await row.getByRole("combobox", { name: "Petugas untuk pesanan ini" }).selectOption({ label: newCleaner.name });
     await row.getByRole("button", { name: "Tugaskan" }).click();
-    await expect(row.getByRole("status")).toHaveText(`Ditugaskan ke ${newCleaner.name}.`, { timeout: 20_000 });
-    await expect(row).toContainText("Ditugaskan");
+    // The job leaves "Perlu petugas"; the confirmation stays above the list and names the order.
+    await expect(page.getByRole("status").filter({ hasText: `${codes.open} ditugaskan ke ${newCleaner.name}.` })).toBeVisible({ timeout: 20_000 });
+    await expect(row).toHaveCount(0);
+    await expect(page.getByText(`${codes.open} ditugaskan ke ${newCleaner.name}.`)).toBeVisible();
     const { data } = await adminClient().from("orders").select("cleaner_id").eq("id", jobs.open).single<{ cleaner_id: string }>();
     expect(data?.cleaner_id).toBe(newCleaner.id);
+    // It no longer waits for a cleaner: it left "Perlu petugas" and is under "Ditugaskan".
+    const filters = page.getByRole("navigation", { name: "Filter status" });
+    await filters.getByRole("link", { name: /^Perlu petugas/ }).click();
+    await expect(page).toHaveURL("/agency/orders?status=unassigned");
+    await expect(jobRow(table, address.open)).toHaveCount(0);
+    await filters.getByRole("link", { name: /^Ditugaskan/ }).click();
+    await expect(page).toHaveURL("/agency/orders?status=assigned");
+    await expect(jobRow(table, address.open)).toContainText(newCleaner.name);
 
+    await page.goto("/agency/orders?status=all");
     await expect(jobRow(table, address.live).getByRole("combobox")).toHaveCount(0);
     // A finished job is no longer incoming: it is under "Pesanan selesai", with nothing to change.
     await expect(jobRow(table, address.finished)).toHaveCount(0);
@@ -315,36 +333,153 @@ test.describe("the agency", () => {
     await expect(jobRow(past, address.other)).toHaveCount(0);
   });
 
-  test("filters and searches its incoming jobs through the address", async ({ page }) => {
-    await page.goto("/agency/orders");
-    const counts = page.getByRole("list", { name: "Jumlah pekerjaan" });
-    await expect(counts).toContainText("Sedang berlangsung");
-    // A count filters the list as its tab does (2026-11-20, UX audit item 14); "Selesai minggu ini" has no list here.
-    await counts.getByRole("link", { name: /Perlu petugas/ }).click();
-    await expect(page).toHaveURL("/agency/orders?status=unassigned");
-    await expect(counts.getByRole("link", { name: /Perlu petugas/ })).toHaveAttribute("aria-current", "true");
-    await expect(counts.getByRole("link")).toHaveCount(3);
+  // 2026-12-01 (user decision): "Pekerjaan masuk" opens on the jobs that wait for a cleaner, and every other
+  // job is in exactly one other tab; nothing is mixed in one list. The search keeps the tab.
+  test("opens on the jobs waiting for a cleaner, newest order first, and lists each other tab on its own", async ({ page }) => {
     await page.goto("/agency/orders");
     const filters = page.getByRole("navigation", { name: "Filter status" });
-    await filters.getByRole("link", { name: "Berlangsung" }).click();
-    await expect(page).toHaveURL("/agency/orders?status=inProgress");
-    await expect(filters.getByRole("link", { name: "Berlangsung" })).toHaveAttribute("aria-current", "true");
+    await expect(filters.getByRole("link", { name: /^Perlu petugas \d+$/ })).toHaveAttribute("aria-current", "true");
+    // The tabs in this order, each of the first five with its count.
+    await expect(filters.getByRole("link")).toHaveText([/^Perlu petugas \d+$/, /^Ditugaskan \d+$/, /^Berlangsung \d+$/, /^Belum check-out \d+$/, /^Tidak terlaksana \d+$/, "Semua"]);
     const table = page.getByRole("table", { name: "Pekerjaan masuk agensi Anda" });
-    await expect(jobRow(table, address.live)).toHaveCount(1);
-    await expect(jobRow(table, address.open)).toHaveCount(0);
+    await expect(jobRow(table, address.waiting)).toHaveCount(1);
+    await expect(jobRow(table, address.live)).toHaveCount(0);
+    await expect(jobRow(table, address.missed)).toHaveCount(0); // its time has passed: not "Perlu petugas"
+    await expect(page.getByText(/pekerjaan, pesanan terbaru di atas$/)).toBeVisible();
+    // Newest order first: the higher order number comes first.
+    const codesShown = await table.locator("tbody tr").evaluateAll((rows) => rows.map((row) => /HK-\d+/.exec(row.textContent ?? "")?.[0] ?? ""));
+    const numbers = codesShown.map((code) => Number(code.slice(3)));
+    expect(numbers.length).toBeGreaterThan(0);
+    expect(numbers).toEqual([...numbers].sort((a, b) => b - a));
 
-    await page.goto("/agency/orders");
+    // A count filters the list as its tab does; the "Perlu petugas" tile is the default tab.
+    const counts = page.getByRole("list", { name: "Jumlah pekerjaan" });
+    await expect(counts).toContainText("Sedang berlangsung");
+    await expect(counts.getByRole("link")).toHaveCount(3);
+    await counts.getByRole("link", { name: /Sedang berlangsung/ }).click();
+    await expect(page).toHaveURL("/agency/orders?status=inProgress");
+    await expect(counts.getByRole("link", { name: /Sedang berlangsung/ })).toHaveAttribute("aria-current", "true");
+    await expect(jobRow(table, address.live)).toHaveCount(1);
+    await expect(jobRow(table, address.waiting)).toHaveCount(0);
+    await expect(page.getByText(/pekerjaan, paling awal di atas$/)).toBeVisible();
+    // Under way: the cleaner's name only, nothing to assign.
+    await expect(jobRow(table, address.live).getByRole("combobox")).toHaveCount(0);
+
+    // The search keeps the tab, here by address and by order number.
     await page.getByRole("searchbox", { name: "Cari pekerjaan" }).fill("Uji Siaran");
     await page.getByRole("button", { name: "Cari", exact: true }).click();
-    await expect(page).toHaveURL(/\/agency\/orders\?q=Uji\+Siaran$/);
+    await expect(page).toHaveURL(/\/agency\/orders\?status=inProgress&q=Uji\+Siaran$/);
     await expect(jobRow(table, address.live)).toHaveCount(1);
-    await expect(jobRow(table, address.open)).toHaveCount(0);
-
-    // The order number finds the job too.
-    await page.getByRole("searchbox", { name: "Cari pekerjaan" }).fill(codes.open ?? "missing");
+    await expect(filters.getByRole("link", { name: /^Berlangsung/ })).toHaveAttribute("aria-current", "true");
+    await page.getByRole("searchbox", { name: "Cari pekerjaan" }).fill(codes.live ?? "missing");
     await page.getByRole("button", { name: "Cari", exact: true }).click();
-    await expect(jobRow(table, address.open)).toHaveCount(1);
+    await expect(jobRow(table, address.live)).toHaveCount(1);
+    // Another tab keeps the search too, and a job that is not in it is not found there.
+    await filters.getByRole("link", { name: /^Perlu petugas/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/agency/orders\\?status=unassigned&q=${codes.live}$`));
     await expect(jobRow(table, address.live)).toHaveCount(0);
+    await expect(page.getByText("Tidak ada pekerjaan yang cocok")).toBeVisible();
+
+    // "Semua": every unfinished job except the ones that did not take place.
+    await page.goto("/agency/orders?status=all");
+    await expect(filters.getByRole("link", { name: "Semua" })).toHaveAttribute("aria-current", "true");
+    await expect(jobRow(table, address.live)).toHaveCount(1);
+    await expect(jobRow(table, address.waiting)).toHaveCount(1);
+    await expect(jobRow(table, address.missed)).toHaveCount(0);
+    await expect(jobRow(table, address.finished)).toHaveCount(0);
+  });
+
+  test("lists a job whose time has passed under Tidak terlaksana, with nothing to assign", async ({ page }) => {
+    await page.goto("/agency/orders");
+    await page.getByRole("navigation", { name: "Filter status" }).getByRole("link", { name: /^Tidak terlaksana/ }).click();
+    await expect(page).toHaveURL("/agency/orders?status=missed");
+    const table = page.getByRole("table", { name: "Pekerjaan masuk agensi Anda" });
+    const row = jobRow(table, address.missed);
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("Tidak terlaksana");
+    await expect(row).toContainText("Belum ada petugas");
+    await expect(row).toContainText(codes.missed ?? "missing");
+    await expect(row.getByRole("combobox")).toHaveCount(0);
+    await expect(row.getByRole("button")).toHaveCount(0);
+    await expect(page.getByText("Jadwal pekerjaan ini sudah lewat dan tidak ada petugas yang check-in. Petugas tidak bisa ditugaskan lagi.")).toBeVisible();
+    await expect(page.getByText(/pekerjaan, jadwal terbaru di atas$/)).toBeVisible();
+
+    // Its own page: the status, why nobody can be assigned, and no promise of a live view.
+    await row.getByRole("link").first().click();
+    await expect(page).toHaveURL(new RegExp(`/agency/orders/job\\?order=${jobs.missed}$`));
+    const main = page.getByRole("main");
+    await expect(main).toContainText("Tidak terlaksana");
+    await expect(main).toContainText("petugas tidak bisa ditugaskan lagi");
+    await expect(main.getByRole("combobox")).toHaveCount(0);
+    await expect(main.getByRole("button", { name: "Tugaskan" })).toHaveCount(0);
+    await expect(main).not.toContainText("Siaran dimulai saat petugas check-in");
+    await expect(main).toContainText("Pekerjaan ini tidak terlaksana, jadi tidak ada siaran.");
+    // The way back leads to the tab the job belongs to.
+    await expect(page.getByRole("link", { name: "Kembali ke pekerjaan masuk" })).toHaveAttribute("href", "/agency/orders?status=missed");
+  });
+
+  test("shows a new order on a page that is already open, as its first row, without a reload", async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.goto("/agency/orders");
+    const table = page.getByRole("table", { name: "Pekerjaan masuk agensi Anda" });
+    await expect(jobRow(table, address.waiting)).toHaveCount(1);
+    await expect(jobRow(table, address.fresh)).toHaveCount(0);
+    // Nothing reloads the page: this marker would be gone after a navigation.
+    await page.evaluate(() => {
+      (window as unknown as { openedWithoutReload: boolean }).openedWithoutReload = true;
+    });
+
+    const fresh = await world.job({ agencyId: agency.id, cleaner: null, startsIn: 400, address: address.fresh });
+    jobs.fresh = fresh.id;
+
+    // The page asks again every 20 seconds.
+    await expect(jobRow(table, address.fresh)).toHaveCount(1, { timeout: 60_000 });
+    expect(await page.evaluate(() => (window as unknown as { openedWithoutReload?: boolean }).openedWithoutReload)).toBe(true);
+    await expect(table.getByRole("row").nth(1)).toContainText(address.fresh); // the newest order is first
+    await expect(table.getByRole("row").nth(1)).toContainText(fresh.code);
+    // The count in the tab follows too.
+    await expect(page.getByRole("navigation", { name: "Filter status" }).getByRole("link", { name: /^Perlu petugas/ })).toBeVisible();
+  });
+
+  test("tells the agency when the time of a job ends while the page is open, and keeps the job as it was", async ({ page }) => {
+    const job = await world.job({ agencyId: agency.id, cleaner: null, startsIn: 450, address: address.ending });
+    await page.goto("/agency/orders");
+    const table = page.getByRole("table", { name: "Pekerjaan masuk agensi Anda" });
+    const row = jobRow(table, address.ending);
+    await expect(row).toHaveCount(1);
+    // The window ends under the open page (here by moving it into the past).
+    const past = await adminClient()
+      .from("orders")
+      .update({ starts_at: new Date(Date.now() - 4 * 3_600_000).toISOString(), ends_at: new Date(Date.now() - 2 * 3_600_000).toISOString() })
+      .eq("id", job.id);
+    expect(past.error).toBeNull();
+    await row.getByRole("combobox", { name: "Petugas untuk pesanan ini" }).selectOption({ label: "Uji Petugas Siaran" });
+    await row.getByRole("button", { name: "Tugaskan" }).click();
+    await expect(row.getByRole("alert")).toHaveText("Jadwal pekerjaan ini sudah lewat, jadi petugas tidak bisa ditugaskan lagi.", { timeout: 20_000 });
+    const { data } = await adminClient().from("orders").select("cleaner_id").eq("id", job.id).single<{ cleaner_id: string | null }>();
+    expect(data?.cleaner_id).toBeNull();
+  });
+
+  test("says on the summary that jobs wait for a cleaner, and nothing when none does", async ({ page, browser, baseURL }) => {
+    await page.goto("/agency");
+    const notice = page.getByTestId("waiting-notice");
+    await expect(notice).toContainText(/\d+ pekerjaan menunggu Petugas/);
+    await expect(notice.getByRole("link", { name: "Lihat pekerjaan" })).toHaveAttribute("href", "/agency/orders");
+    await expect(page.getByRole("list", { name: /^Angka utama/ })).toBeVisible();
+    await notice.getByRole("link", { name: "Lihat pekerjaan" }).click();
+    await expect(page).toHaveURL("/agency/orders");
+    await page.goto("/en/agency");
+    await expect(page.getByTestId("waiting-notice")).toContainText(/\d+ jobs? (is|are) waiting for a cleaner/);
+
+    // An agency with no jobs at all: no notice, and the summary still shows.
+    const idle = await world.agency("Uji Agensi Tanpa Pekerjaan");
+    const context = await browser.newContext({ baseURL, storageState: await sessionOf(browser, baseURL, idle.user) });
+    const quiet = await context.newPage();
+    await quiet.goto("/agency");
+    await expect(quiet.getByRole("heading", { level: 1, name: "Ringkasan" })).toBeVisible();
+    await expect(quiet.getByRole("list", { name: /^Angka utama/ })).toBeVisible();
+    await expect(quiet.getByTestId("waiting-notice")).toHaveCount(0);
+    await context.close();
   });
 
   test("opens its own job, under way and finished, and is refused another agency's", async ({ page }) => {
@@ -357,7 +492,7 @@ test.describe("the agency", () => {
     await expect(facts).toContainText(note);
     await expect(facts).toContainText(/Imbalan agensi\s*Rp\s105\.000 \(perkiraan/);
     await expect(page.getByRole("region", { name: "Siaran langsung" }).locator("video")).toHaveCount(1);
-    await expect(page.getByRole("link", { name: "Kembali ke pekerjaan masuk" })).toHaveAttribute("href", "/agency/orders");
+    await expect(page.getByRole("link", { name: "Kembali ke pekerjaan masuk" })).toHaveAttribute("href", "/agency/orders?status=inProgress");
 
     await page.goto(`/agency/past/job?order=${jobs.finished}`);
     const recording = page.getByRole("region", { name: "Rekaman pekerjaan" });
@@ -596,7 +731,7 @@ test.describe("the agency", () => {
     await expect(page.getByRole("button", { name: "Change choice" })).toBeVisible();
     await expect(page.getByRole("table", { name: "HomeKlin services and their prices" })).toContainText("Offered");
 
-    await page.goto("/en/agency/orders");
+    await page.goto("/en/agency/orders?status=assigned");
     const table = page.getByRole("table", { name: "Your agency’s incoming jobs" });
     await expect(jobRow(table, address.open)).toContainText(newCleaner.name);
     await jobRow(table, address.open).getByRole("button", { name: `Change cleaner ${newCleaner.name}` }).click();

@@ -29,7 +29,15 @@ export type JobFailureKey =
   | "started"
   | "unavailable";
 
+/**
+ * What only the agency's assignment can be refused for (2026-12-01): the job's window is over (job_ended),
+ * or the cleaner has another unfinished job at the same time (cleaner_busy). The cleaner's own pages have
+ * no words for these, so they are not part of JobFailureKey.
+ */
+export type AssignFailureKey = JobFailureKey | "ended" | "busy";
+
 export type JobActionState = { ok?: true; formError?: JobFailureKey; recordingMissing?: true } | null;
+export type AssignActionState = { ok?: true; formError?: AssignFailureKey } | null;
 
 const refusals: Record<string, JobFailureKey> = {
   job_not_found: "notFound",
@@ -44,6 +52,8 @@ const refusals: Record<string, JobFailureKey> = {
   not_cleaner: "notAllowed",
   not_agency: "notAllowed",
 };
+
+const assignRefusals: Record<string, AssignFailureKey> = { ...refusals, job_ended: "ended", cleaner_busy: "busy" };
 
 function failure(error: { message: string }): JobActionState {
   return { formError: refusals[error.message] ?? "unavailable" };
@@ -118,14 +128,14 @@ export async function checkOut(_previous: JobActionState, formData: FormData): P
   return { ok: true };
 }
 
-export async function assignCleaner(_previous: JobActionState, formData: FormData): Promise<JobActionState> {
+export async function assignCleaner(_previous: AssignActionState, formData: FormData): Promise<AssignActionState> {
   if (!(await authorize(["agency"]))) return { formError: "notAllowed" };
   const parsed = assignInput.safeParse({ orderId: field(formData, "orderId"), cleanerId: field(formData, "cleanerId") });
   if (!parsed.success) return { formError: parsed.error.issues.some((issue) => issue.path[0] === "cleanerId") ? "cleanerNotFound" : "notFound" };
 
   const supabase = await createSupabaseServerClient({ writeCookies: true });
   const { data: changed, error } = await supabase.rpc("assign_cleaner", { p_order: parsed.data.orderId, p_cleaner: parsed.data.cleanerId });
-  if (error) return failure(error);
+  if (error) return { formError: assignRefusals[error.message] ?? "unavailable" };
   // B9: the customer's email with the cleaner's name and photo; best effort, it never fails the
   // assignment. Only when the job got a different cleaner (review L4): picking the same one again
   // sends nothing.

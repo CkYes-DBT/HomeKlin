@@ -1,4 +1,4 @@
-import { CircleCheck, CircleDashed, ClockAlert, MapPinCheck, UserCheck, type LucideIcon } from "lucide-react";
+import { CalendarX, CircleCheck, CircleDashed, ClockAlert, MapPinCheck, UserCheck, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { jakartaDayOf } from "@/components/customer/booking-query";
@@ -34,6 +34,7 @@ const statusStyles: Record<JobProgress, { Icon: LucideIcon; pill: string }> = {
   assigned: { Icon: UserCheck, pill: "bg-info-surface text-info" },
   inProgress: { Icon: MapPinCheck, pill: "bg-live-surface text-live" },
   overdue: { Icon: ClockAlert, pill: "bg-warning-surface text-warning" },
+  missed: { Icon: CalendarX, pill: "bg-sunken text-ink-muted" },
   completed: { Icon: CircleCheck, pill: "bg-success-surface text-success" },
 };
 

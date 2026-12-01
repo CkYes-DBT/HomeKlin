@@ -11,9 +11,11 @@ import { getCatalogServices, getServiceAreas } from "@/lib/catalog/cached";
 import { formatRupiah } from "@/lib/format";
 import { jobProgress, JobsError, listAgencyCleaners, listAgencyJobs, type AgencyCleaner, type AgencyJob } from "@/lib/jobs/jobs";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { incomingCounts, incomingJobs, matchesSearch, parseIncomingStatus, parseSearch, type IncomingStatus } from "./agency-views";
+import { incomingCounts, incomingJobs, incomingOrder, incomingTabs, matchesSearch, parseIncomingStatus, parseSearch, type IncomingStatus } from "./agency-views";
 import { CountTile, DetailArrow, FilterLinks, Initials, JobStatus, SearchField } from "./agency-ui";
 import { AssignCell } from "./assign-cell";
+import { AssignNotice } from "./assign-notice";
+import { AutoRefresh } from "./auto-refresh";
 import { NoAgency } from "./no-agency";
 import { panel } from "./styles";
 
@@ -25,9 +27,11 @@ const headCell = "px-4 py-3 text-left text-xs font-semibold text-ink-muted";
 type Read = { jobs: AgencyJob[]; cleaners: AgencyCleaner[] } | null;
 
 // "Pekerjaan masuk" (D2, after the mock Partner-Jobs; T18, T28): the paid jobs HomeKlin routed to this
-// agency that are not finished yet, earliest first, with four counts above (waiting for a cleaner,
-// assigned, under way, finished this week), a status filter (?status=) and a search (?q=, also by order
-// number) that work as plain addresses, the agency's fee for each job ("perkiraan" until check-out
+// agency that are not finished yet, with four counts above (waiting for a cleaner, assigned, under way,
+// finished this week), tabs (?status=, 2026-12-01: Perlu petugas, which is the default, Ditugaskan,
+// Berlangsung, Belum check-out, Tidak terlaksana, and Semua; every job is in one of the first five, each
+// listed in its own order, agency-views.ts) and a search (?q=, also by order number, keeping the tab)
+// that work as plain addresses, the agency's fee for each job ("perkiraan" until check-out
 // records the real one, B4), and for every job nobody has checked in to yet the control that assigns
 // one of the agency's own cleaners. Everything is read with the agency's own session: agency_jobs()
 // and agency_cleaners() answer with this agency's rows only.
@@ -70,19 +74,26 @@ export async function IncomingContent({ searchParams }: { searchParams: Promise<
   );
   const choices = data.cleaners.map((cleaner) => ({ id: cleaner.id, fullName: cleaner.fullName }));
 
-  const filterHref = (next: IncomingStatus | null) => ({
+  // Every address names its tab, and the search keeps it (and the tab keeps the search).
+  const filterHref = (next: IncomingStatus) => ({
     pathname: "/agency/orders",
-    query: { ...(next ? { status: next } : {}), ...(query ? { q: query } : {}) },
+    query: { status: next, ...(query ? { q: query } : {}) },
   });
-  const filters = ([null, "unassigned", "assigned", "inProgress"] as const).map((key) => ({
-    key: key ?? "all",
-    label: t(`filter.${key ?? "all"}`),
+  const filters = incomingTabs.map((key) => ({
+    key,
+    label: t(`filter.${key}`),
+    // The first five tabs carry their count; "Semua" is their sum without the missed.
+    count: key === "all" ? undefined : counts[key],
     href: filterHref(key),
     current: key === status,
   }));
+  // The order the tab lists its jobs in, said in the line under the filters.
+  const countKey = { newestOrder: "countNewest", earliestStart: "count", latestStart: "countLatest" } as const;
 
   return (
     <ClientMessages namespaces={["AgencyOrdersPage"]}>
+      {/* A new order shows up without a reload (2026-12-01); it waits while the agency is typing or choosing. */}
+      <AutoRefresh />
       <ul aria-label={t("countsLabel")} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {/* Each tile filters the list below, as its tab does (UX audit item 14). */}
         <CountTile value={counts.unassigned} label={t("counts.unassigned")} href={filterHref("unassigned")} current={status === "unassigned"} />
@@ -95,7 +106,7 @@ export async function IncomingContent({ searchParams }: { searchParams: Promise<
         <h2 id="incoming-title" className="sr-only">
           {t("listTitle")}
         </h2>
-        <div className="flex flex-col gap-4 px-5 pt-5 pb-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col items-start gap-4 px-5 pt-5 pb-4">
           <FilterLinks label={t("filterLabel")} options={filters} />
           <SearchField
             id="incoming-search"
@@ -103,113 +114,118 @@ export async function IncomingContent({ searchParams }: { searchParams: Promise<
             placeholder={t("searchPlaceholder")}
             submit={t("searchSubmit")}
             value={query}
-            keep={status ? { status } : {}}
+            keep={{ status }}
           />
         </div>
         <p className="px-5 pb-3 text-sm text-ink-muted" aria-live="polite">
-          {query ? t("countSearch", { count: rows.length, query }) : t("count", { count: rows.length })}
+          {query ? t("countSearch", { count: rows.length, query }) : t(countKey[incomingOrder(status)], { count: rows.length })}
         </p>
-        {rows.length === 0 ? (
-          <div className="px-5 pb-5">
-            {query ? (
-              <EmptyState tone="forest" icon={SearchX} title={t("searchEmptyTitle")}>
-                {t("searchEmptyBody")}
-              </EmptyState>
-            ) : (
-              <EmptyState tone="forest" icon={ClipboardList} title={t(status ? "filterEmptyTitle" : "emptyTitle")}>
-                {t(status ? "filterEmptyBody" : "emptyBody")}
-              </EmptyState>
-            )}
-          </div>
-        ) : (
-          <table className="w-full border-collapse text-sm">
-            <caption className="sr-only">{t("caption")}</caption>
-            <thead className="hidden bg-sunken md:table-header-group">
-              <tr>
-                <th scope="col" className={headCell}>
-                  {t("table.order")}
-                </th>
-                <th scope="col" className={headCell}>
-                  {t("table.when")}
-                </th>
-                <th scope="col" className={headCell}>
-                  {t("table.status")}
-                </th>
-                <th scope="col" className={`${headCell} hidden lg:table-cell`}>
-                  {t("table.cleaner")}
-                </th>
-                <th scope="col" className={`${headCell} hidden text-right md:table-cell`}>
-                  {t("table.fee")}
-                </th>
-                <th scope="col" className={headCell}>
-                  <span className="sr-only">{t("table.detail")}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((job) => {
-                const progress = jobProgress(job, now);
-                const service = serviceName(job.serviceId) ?? t("serviceFallback");
-                const detail = { pathname: "/agency/orders/job", query: { order: job.id } };
-                const where = `${job.orderCode}, ${areaName(job.areaId)}`;
-                const day = labels.day({ date: jakartaDayOf(job.startsAt, now).date, relative: jakartaDayOf(job.startsAt, now).relative });
-                const cleaner = (
-                  <CleanerCell
-                    job={job}
-                    choices={choices}
-                    canAssign={!job.checkedInAt}
-                  />
-                );
-                return (
-                  <tr key={job.id} data-job={job.id} className="border-t border-border align-top transition-colors duration-150 ease-out-quart hover:bg-field">
-                    <td className={cell}>
-                      <Link href={detail} className="font-semibold text-ink underline decoration-border-control underline-offset-4 transition-colors duration-150 ease-out-quart hover:decoration-primary active:text-band">
-                        {service}
-                      </Link>
-                      <span className="mt-0.5 block text-xs text-ink-muted">{where}</span>
-                      <span className="mt-0.5 block text-xs text-ink-muted">{job.address}</span>
-                      {/* Phones and tablets: the rest of the job under its name, so nothing scrolls sideways. */}
-                      <span className="mt-3 flex flex-col items-start gap-2 md:hidden">
-                        <span className="text-ink tabular-nums">{t("whenValue", { day, window: labels.window(job) })}</span>
-                        <JobStatus progress={progress} label={t(`status.${progress}`)} />
-                        {cleaner}
-                        <span className="text-ink tabular-nums">{t("feeValue", { fee: fee(job) })}</span>
-                      </span>
-                    </td>
-                    <td className={`${cell} hidden whitespace-nowrap text-ink tabular-nums md:table-cell`}>
-                      <span className="block">{day}</span>
-                      <span className="block text-xs text-ink-muted">{t("windowValue", { window: labels.window(job) })}</span>
-                    </td>
-                    <td className={`${cell} hidden md:table-cell`}>
-                      <span className="flex flex-col items-start gap-2">
-                        <JobStatus progress={progress} label={t(`status.${progress}`)} />
-                        <span className="lg:hidden">{cleaner}</span>
-                      </span>
-                    </td>
-                    <td className={`${cell} hidden min-w-64 lg:table-cell`}>{cleaner}</td>
-                    <td className={`${cell} hidden text-right whitespace-nowrap text-ink tabular-nums md:table-cell`}>
-                      {formatRupiah(job.agencyFeeIdr, locale)}
-                      {job.agencyFeeFinal ? null : <span className="block text-xs text-ink-muted">{t("estimate")}</span>}
-                    </td>
-                    <td className={`${cell} w-14 text-right`}>
-                      <DetailArrow href={detail} label={t("detailFor", { service, day })} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
+        {status === "missed" || status === "overdue" ? <p className="px-5 pb-3 text-sm text-ink-muted">{t(status === "missed" ? "missedNote" : "overdueNote")}</p> : null}
+        <AssignNotice key={status}>
+          {rows.length === 0 ? (
+            <div className="px-5 pb-5">
+              {query ? (
+                <EmptyState tone="forest" icon={SearchX} title={t("searchEmptyTitle")}>
+                  {t("searchEmptyBody")}
+                </EmptyState>
+              ) : (
+                <EmptyState tone="forest" icon={ClipboardList} title={t(status === "all" ? "emptyTitle" : "filterEmptyTitle")}>
+                  {t(status === "all" ? "emptyBody" : "filterEmptyBody")}
+                </EmptyState>
+              )}
+            </div>
+          ) : (
+            <table className="w-full border-collapse text-sm">
+              <caption className="sr-only">{t("caption")}</caption>
+              <thead className="hidden bg-sunken md:table-header-group">
+                <tr>
+                  <th scope="col" className={headCell}>
+                    {t("table.order")}
+                  </th>
+                  <th scope="col" className={headCell}>
+                    {t("table.when")}
+                  </th>
+                  <th scope="col" className={headCell}>
+                    {t("table.status")}
+                  </th>
+                  <th scope="col" className={`${headCell} hidden lg:table-cell`}>
+                    {t("table.cleaner")}
+                  </th>
+                  <th scope="col" className={`${headCell} hidden text-right md:table-cell`}>
+                    {t("table.fee")}
+                  </th>
+                  <th scope="col" className={headCell}>
+                    <span className="sr-only">{t("table.detail")}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((job) => {
+                  const progress = jobProgress(job, now);
+                  const service = serviceName(job.serviceId) ?? t("serviceFallback");
+                  const detail = { pathname: "/agency/orders/job", query: { order: job.id } };
+                  const where = `${job.orderCode}, ${areaName(job.areaId)}`;
+                  const day = labels.day({ date: jakartaDayOf(job.startsAt, now).date, relative: jakartaDayOf(job.startsAt, now).relative });
+                  const cleaner = (
+                    <CleanerCell
+                      job={job}
+                      choices={choices}
+                      // Nobody can be put on a job that is over (the database refuses it too: job_ended).
+                      canAssign={!job.checkedInAt && progress !== "missed"}
+                      none={t("noCleaner")}
+                    />
+                  );
+                  return (
+                    <tr key={job.id} data-job={job.id} className="border-t border-border align-top transition-colors duration-150 ease-out-quart hover:bg-field">
+                      <td className={cell}>
+                        <Link href={detail} className="font-semibold text-ink underline decoration-border-control underline-offset-4 transition-colors duration-150 ease-out-quart hover:decoration-primary active:text-band">
+                          {service}
+                        </Link>
+                        <span className="mt-0.5 block text-xs text-ink-muted">{where}</span>
+                        <span className="mt-0.5 block text-xs text-ink-muted">{job.address}</span>
+                        {/* Phones and tablets: the rest of the job under its name, so nothing scrolls sideways. */}
+                        <span className="mt-3 flex flex-col items-start gap-2 md:hidden">
+                          <span className="text-ink tabular-nums">{t("whenValue", { day, window: labels.window(job) })}</span>
+                          <JobStatus progress={progress} label={t(`status.${progress}`)} />
+                          {cleaner}
+                          <span className="text-ink tabular-nums">{t("feeValue", { fee: fee(job) })}</span>
+                        </span>
+                      </td>
+                      <td className={`${cell} hidden whitespace-nowrap text-ink tabular-nums md:table-cell`}>
+                        <span className="block">{day}</span>
+                        <span className="block text-xs text-ink-muted">{t("windowValue", { window: labels.window(job) })}</span>
+                      </td>
+                      <td className={`${cell} hidden md:table-cell`}>
+                        <span className="flex flex-col items-start gap-2">
+                          <JobStatus progress={progress} label={t(`status.${progress}`)} />
+                          <span className="lg:hidden">{cleaner}</span>
+                        </span>
+                      </td>
+                      <td className={`${cell} hidden min-w-64 lg:table-cell`}>{cleaner}</td>
+                      <td className={`${cell} hidden text-right whitespace-nowrap text-ink tabular-nums md:table-cell`}>
+                        {formatRupiah(job.agencyFeeIdr, locale)}
+                        {job.agencyFeeFinal ? null : <span className="block text-xs text-ink-muted">{t("estimate")}</span>}
+                      </td>
+                      <td className={`${cell} w-14 text-right`}>
+                        <DetailArrow href={detail} label={t("detailFor", { service, day })} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </AssignNotice>
       </section>
     </ClientMessages>
   );
 }
 
-// Not started: the assign control, or the cleaner with "Ganti" (AssignCell). Under way: the cleaner
-// only, as nobody can be reassigned after check-in (the database refuses it too).
-function CleanerCell({ job, choices, canAssign }: { job: AgencyJob; choices: { id: string; fullName: string }[]; canAssign: boolean }) {
-  if (canAssign) return <AssignCell orderId={job.id} cleaners={choices} cleanerId={job.cleanerId} cleanerName={job.cleanerName} />;
-  if (!job.cleanerName) return null;
+// Not started: the assign control, or the cleaner with "Ganti" (AssignCell). Under way, or over without a
+// check-in: the cleaner only (or "Belum ada petugas"), as nobody can be put on it any more.
+function CleanerCell({ job, choices, canAssign, none }: { job: AgencyJob; choices: { id: string; fullName: string }[]; canAssign: boolean; none: string }) {
+  if (canAssign) return <AssignCell orderId={job.id} orderCode={job.orderCode} cleaners={choices} cleanerId={job.cleanerId} cleanerName={job.cleanerName} />;
+  if (!job.cleanerName) return job.completedAt || job.checkedInAt ? null : <span className="text-ink-muted">{none}</span>;
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <Initials name={job.cleanerName} />

@@ -865,7 +865,8 @@
       "assigned": "Ditugaskan",
       "inProgress": "Check-in pukul {time}",
       "completed": "Selesai pukul {time}",
-      "overdue": "Belum check-out"
+      "overdue": "Belum check-out",
+      "missed": "Tidak terlaksana"
     },
     "noCleaner": "Belum ditugaskan",
     "serviceFallback": "Layanan tidak aktif"
@@ -895,6 +896,11 @@
     "noAgencyBody": "Hubungi admin HomeKlin agar akun Anda dihubungkan ke agensi Anda.",
     "errorTitle": "Ringkasan imbalan belum bisa dimuat.",
     "errorBody": "Muat ulang halaman untuk mencoba lagi. Jika tetap gagal, hubungi admin HomeKlin.",
+    "waiting": {
+      "title": "{count, plural, other {# pekerjaan}} menunggu Petugas",
+      "body": "Tugaskan Petugas agar pelanggan tahu siapa yang datang.",
+      "link": "Lihat pekerjaan"
+    },
     "statsLabel": "Angka utama, {days, number} hari terakhir",
     "stats": {
       "total": "Imbalan agensi",
@@ -1084,12 +1090,16 @@
       "all": "Semua",
       "unassigned": "Perlu petugas",
       "assigned": "Ditugaskan",
-      "inProgress": "Berlangsung"
+      "inProgress": "Berlangsung",
+      "overdue": "Belum check-out",
+      "missed": "Tidak terlaksana"
     },
     "searchLabel": "Cari pekerjaan",
     "searchPlaceholder": "Nomor pesanan, layanan, alamat, petugas",
     "searchSubmit": "Cari",
     "count": "{count, plural, =0 {Tidak ada pekerjaan} other {# pekerjaan}}, paling awal di atas",
+    "countNewest": "{count, plural, =0 {Tidak ada pekerjaan} other {# pekerjaan}}, pesanan terbaru di atas",
+    "countLatest": "{count, plural, =0 {Tidak ada pekerjaan} other {# pekerjaan}}, jadwal terbaru di atas",
     "countSearch": "{count, plural, =0 {Tidak ada pekerjaan} other {# pekerjaan}} untuk “{query}”",
     "searchEmptyTitle": "Tidak ada pekerjaan yang cocok",
     "searchEmptyBody": "Coba kata lain, atau hapus pencarian untuk melihat semua pekerjaan.",
@@ -1097,6 +1107,8 @@
     "emptyBody": "Pekerjaan yang sudah dibayar dan diarahkan ke agensi Anda muncul di sini. Dari halaman ini Anda menugaskan petugas.",
     "filterEmptyTitle": "Tidak ada pekerjaan dengan status ini",
     "filterEmptyBody": "Pilih Semua untuk melihat setiap pekerjaan yang belum selesai.",
+    "missedNote": "Jadwal pekerjaan ini sudah lewat dan tidak ada petugas yang check-in. Petugas tidak bisa ditugaskan lagi.",
+    "overdueNote": "Petugas sudah check-in, tetapi belum check-out setelah jadwal berakhir. Hubungi petugasnya.",
     "caption": "Pekerjaan masuk agensi Anda",
     "table": {
       "order": "Pesanan",
@@ -1107,6 +1119,7 @@
       "fee": "Imbalan agensi"
     },
     "serviceFallback": "Layanan tidak aktif",
+    "noCleaner": "Belum ada petugas",
     "change": "Ganti",
     "changeFor": "Ganti petugas {name}",
     "whenValue": "{day}, {window} WIB",
@@ -1116,7 +1129,8 @@
       "assigned": "Ditugaskan",
       "inProgress": "Berlangsung",
       "completed": "Selesai",
-      "overdue": "Belum check-out"
+      "overdue": "Belum check-out",
+      "missed": "Tidak terlaksana"
     },
     "detailFor": "Lihat detail {service}, {day}",
     "assign": {
@@ -1125,6 +1139,7 @@
       "submit": "Tugaskan",
       "pending": "Menugaskan…",
       "done": "Ditugaskan ke {name}.",
+      "doneOrder": "{code} ditugaskan ke {name}.",
       "noCleaners": "Belum ada petugas.",
       "addCleaners": "Tambahkan petugas",
       "errors": {
@@ -1132,6 +1147,8 @@
         "notFound": "Pesanan ini tidak ditemukan lagi. Muat ulang halaman.",
         "cleanerNotFound": "Pilih salah satu petugas agensi Anda.",
         "started": "Petugas sudah check-in, jadi petugasnya tidak bisa diganti lagi.",
+        "ended": "Jadwal pekerjaan ini sudah lewat, jadi petugas tidak bisa ditugaskan lagi.",
+        "busy": "Petugas ini sudah punya pekerjaan lain di jam yang sama. Pilih Petugas lain.",
         "unavailable": "Penugasan belum bisa disimpan. Coba lagi sebentar lagi."
       }
     },
@@ -1217,6 +1234,7 @@
     "cleanerTitle": "Petugas",
     "ownCleaner": "Petugas agensi Anda",
     "noCleaner": "Belum ada petugas",
+    "missedCleaner": "Jadwal pekerjaan ini sudah lewat dan tidak ada petugas yang check-in, jadi petugas tidak bisa ditugaskan lagi.",
     "stepsTitle": "Status pekerjaan",
     "steps": {
       "assigned": "Ditugaskan",
@@ -1230,7 +1248,8 @@
       "assigned": "Ditugaskan",
       "inProgress": "Berlangsung",
       "completed": "Selesai",
-      "overdue": "Belum check-out"
+      "overdue": "Belum check-out",
+      "missed": "Tidak terlaksana"
     },
     "recordingTitle": "Rekaman pekerjaan",
     "loading": "Memuat video…",
@@ -1244,6 +1263,7 @@
     "recordingAfter": "Rekaman tersedia setelah pekerjaan selesai, selama 7 hari.",
     "liveNone": "Belum ada siaran untuk pekerjaan ini.",
     "liveLater": "Siaran dimulai saat petugas check-in di alamat.",
+    "liveMissed": "Pekerjaan ini tidak terlaksana, jadi tidak ada siaran.",
     "noNote": "Tidak ada catatan.",
     "feeEstimate": "{fee} (perkiraan, pasti setelah petugas check-out)"
   },

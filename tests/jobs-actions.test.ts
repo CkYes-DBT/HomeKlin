@@ -115,6 +115,24 @@ describe("assignCleaner", () => {
   });
 });
 
+describe("assignCleaner when the window is over", () => {
+  it("shows the database's job_ended as its own message, and emails nobody", async () => {
+    user = { role: "agency" };
+    rpc.mockResolvedValue({ data: null, error: { message: "job_ended" } });
+    expect(await assignCleaner(null, form({ orderId, cleanerId }))).toEqual({ formError: "ended" });
+    expect(emailCleanerAssigned).not.toHaveBeenCalled();
+  });
+});
+
+describe("assignCleaner when the cleaner has another job at the same time", () => {
+  it("shows the database's cleaner_busy as its own message, and emails nobody", async () => {
+    user = { role: "agency" };
+    rpc.mockResolvedValue({ data: null, error: { message: "cleaner_busy" } });
+    expect(await assignCleaner(null, form({ orderId, cleanerId }))).toEqual({ formError: "busy" });
+    expect(emailCleanerAssigned).not.toHaveBeenCalled();
+  });
+});
+
 describe("assignCleaner's email (review L4)", () => {
   it("emails the customer only when the job got a different cleaner", async () => {
     user = { role: "agency" };
@@ -166,10 +184,40 @@ describe("jobProgress", () => {
       expect(jobProgress(checkedOut, new Date(boundary + 3_600_000))).toBe("completed");
     });
 
-    it("is never overdue without a check-in: late and unchecked-in reads as assigned or unassigned", () => {
+    it("is never overdue without a check-in: late and unchecked-in did not take place (missed)", () => {
       const late = new Date(boundary + 3_600_000);
-      expect(jobProgress({ ...checkedIn, checkedInAt: null }, late)).toBe("assigned");
-      expect(jobProgress({ ...checkedIn, checkedInAt: null, cleanerName: null }, late)).toBe("unassigned");
+      expect(jobProgress({ ...checkedIn, checkedInAt: null }, late)).toBe("missed");
+      expect(jobProgress({ ...checkedIn, checkedInAt: null, cleanerName: null }, late)).toBe("missed");
+    });
+  });
+
+  // A job nobody checked in to, whose window is over, did not take place ("Tidak terlaksana"): the same
+  // moment as the customer's order-stage.ts and the database's assign_cleaner (ends_at <= now()).
+  describe("a window that is over and nobody checked in to", () => {
+    const endsAt = "2026-11-14T08:00:00.000Z";
+    const end = Date.parse(endsAt);
+    const open = { cleanerName: null, checkedInAt: null, completedAt: null, endsAt };
+
+    it("is missed exactly when the window ends, with or without a cleaner", () => {
+      expect(jobProgress(open, new Date(end))).toBe("missed");
+      expect(jobProgress({ ...open, cleanerName: "Yuliana" }, new Date(end))).toBe("missed");
+      expect(jobProgress(open, new Date(end + 5 * 24 * 3_600_000))).toBe("missed");
+    });
+
+    it("is still unassigned or assigned 1 ms before the window ends", () => {
+      expect(jobProgress(open, new Date(end - 1))).toBe("unassigned");
+      expect(jobProgress({ ...open, cleanerName: "Yuliana" }, new Date(end - 1))).toBe("assigned");
+    });
+
+    it("is not missed once somebody checked in or it was finished", () => {
+      const late = new Date(end + 3_600_000);
+      expect(jobProgress({ ...open, cleanerName: "Yuliana", checkedInAt: "2026-11-14T06:05:00.000Z" }, late)).toBe("inProgress");
+      expect(jobProgress({ ...open, cleanerName: "Yuliana", checkedInAt: "x", completedAt: "y" }, late)).toBe("completed");
+    });
+
+    it("is never missed without the time now or the window's end (the customer's page passes neither)", () => {
+      expect(jobProgress({ cleanerName: null, checkedInAt: null, completedAt: null, endsAt })).toBe("unassigned");
+      expect(jobProgress({ cleanerName: null, checkedInAt: null, completedAt: null }, new Date(end + 1))).toBe("unassigned");
     });
   });
 

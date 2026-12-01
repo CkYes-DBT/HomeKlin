@@ -8,6 +8,7 @@ import {
   formatRupiahCompact,
   incomingCounts,
   incomingJobs,
+  incomingOrder,
   jakartaWeek,
   matchesSearch,
   parseDays,
@@ -98,38 +99,112 @@ describe("chartScale", () => {
 });
 
 describe("the incoming list", () => {
+  // Order numbers rise with each new order; the default start is Thursday 5 November, 09.00 WIB.
   const jobs = [
-    job({ id: "open" }),
-    job({ id: "assigned", cleanerId: "c1", cleanerName: "Wulan" }),
-    job({ id: "live", cleanerId: "c1", cleanerName: "Wulan", checkedInAt: "2026-11-04T14:00:00.000Z" }),
+    job({ id: "open", orderCode: "HK-1010" }),
+    job({ id: "open-new", orderCode: "HK-1175", startsAt: "2026-11-09T02:00:00.000Z", endsAt: "2026-11-09T04:00:00.000Z" }),
+    job({ id: "open-mid", orderCode: "HK-1050", startsAt: "2026-11-07T02:00:00.000Z", endsAt: "2026-11-07T04:00:00.000Z" }),
+    job({ id: "assigned-late", orderCode: "HK-1020", cleanerId: "c1", cleanerName: "Wulan", startsAt: "2026-11-08T02:00:00.000Z", endsAt: "2026-11-08T04:00:00.000Z" }),
+    job({ id: "assigned", orderCode: "HK-1021", cleanerId: "c1", cleanerName: "Wulan" }),
+    job({ id: "live", orderCode: "HK-1022", cleanerId: "c1", cleanerName: "Wulan", checkedInAt: "2026-11-04T14:00:00.000Z" }),
     // Finished on Monday 2 November (this Jakarta week) and on Sunday 1 November (last week).
     job({ id: "done", cleanerId: "c1", cleanerName: "Wulan", checkedInAt: "2026-11-02T02:00:00.000Z", completedAt: "2026-11-02T04:00:00.000Z" }),
     job({ id: "old", cleanerId: "c1", cleanerName: "Wulan", checkedInAt: "2026-11-01T02:00:00.000Z", completedAt: "2026-11-01T04:00:00.000Z" }),
   ];
+  const ids = (list: readonly { id: string }[]) => list.map((item) => item.id);
 
-  it("leaves finished jobs out, and can show one status at a time", () => {
-    expect(incomingJobs(jobs, null, now).map((item) => item.id)).toEqual(["open", "assigned", "live"]);
-    expect(incomingJobs(jobs, "unassigned", now).map((item) => item.id)).toEqual(["open"]);
-    expect(incomingJobs(jobs, "inProgress", now).map((item) => item.id)).toEqual(["live"]);
+  it("leaves finished jobs out and lists each tab's jobs in its own order", () => {
+    // Waiting for a cleaner: the newest order (highest number) first.
+    expect(ids(incomingJobs(jobs, "unassigned", now))).toEqual(["open-new", "open-mid", "open"]);
+    // Assigned and under way: the earliest start first.
+    expect(ids(incomingJobs(jobs, "assigned", now))).toEqual(["assigned", "assigned-late"]);
+    expect(ids(incomingJobs(jobs, "inProgress", now))).toEqual(["live"]);
+    // Semua: every unfinished job, the newest order first (HK-1175 before HK-1050 before HK-1022 ...).
+    expect(ids(incomingJobs(jobs, "all", now))).toEqual(["open-new", "open-mid", "live", "assigned", "assigned-late", "open"]);
   });
 
-  // 2026-11-20: a job checked in to but never checked out, days past its window, is not under way.
-  it("lists a job overdue for check-out under Semua only, and does not count it as under way", () => {
+  it("falls back to the later start when an order number cannot be read, or is the same", () => {
+    const odd = [
+      job({ id: "no-code", orderCode: "", startsAt: "2026-11-09T02:00:00.000Z", endsAt: "2026-11-09T04:00:00.000Z" }),
+      job({ id: "numbered", orderCode: "HK-1999" }),
+      job({ id: "twin", orderCode: "HK-1999", startsAt: "2026-11-08T02:00:00.000Z", endsAt: "2026-11-08T04:00:00.000Z" }),
+    ];
+    expect(ids(incomingJobs(odd, "unassigned", now))).toEqual(["no-code", "twin", "numbered"]);
+  });
+
+  it("compares order numbers as numbers, not as text", () => {
+    const wide = [job({ id: "a", orderCode: "HK-999" }), job({ id: "b", orderCode: "HK-10000" }), job({ id: "c", orderCode: "HK-1000" })];
+    expect(ids(incomingJobs(wide, "unassigned", now))).toEqual(["b", "c", "a"]);
+  });
+
+  // 2026-11-20: a job checked in to but never checked out, days past its window, is not under way. It has
+  // its own tab, "Belum check-out", and is in "Semua" too, in the same newest-order-first list.
+  it("lists a job overdue for check-out under its own tab and under Semua, not as under way", () => {
+    const stale = job({ id: "stale", orderCode: "HK-1005", cleanerId: "c1", cleanerName: "Wulan", startsAt: "2026-10-30T02:00:00.000Z", endsAt: "2026-10-30T04:00:00.000Z", checkedInAt: "2026-10-30T02:05:00.000Z" });
+    const staler = job({ id: "staler", orderCode: "HK-1004", cleanerId: "c1", cleanerName: "Wulan", startsAt: "2026-10-28T02:00:00.000Z", endsAt: "2026-10-28T04:00:00.000Z", checkedInAt: "2026-10-28T02:05:00.000Z" });
+    const all = [...jobs, staler, stale];
+    // Latest start first.
+    expect(ids(incomingJobs(all, "overdue", now))).toEqual(["stale", "staler"]);
+    expect(ids(incomingJobs(all, "inProgress", now))).toEqual(["live"]);
+    expect(ids(incomingJobs(all, "all", now))).toEqual(["open-new", "open-mid", "live", "assigned", "assigned-late", "open", "stale", "staler"]);
+  });
+
+  // 2026-12-01: a job whose window is over and nobody checked in to did not take place. It is not waiting
+  // for a cleaner any more: it has its own tab and is in no other.
+  describe("a job whose window is over with no check-in (tidak terlaksana)", () => {
+    const missedOld = job({ id: "missed-old", orderCode: "HK-1001", startsAt: "2026-10-20T02:00:00.000Z", endsAt: "2026-10-20T04:00:00.000Z" });
+    const missedNew = job({ id: "missed-new", orderCode: "HK-1002", cleanerId: "c1", cleanerName: "Wulan", startsAt: "2026-11-04T08:00:00.000Z", endsAt: "2026-11-04T10:00:00.000Z" });
+    const all = [...jobs, missedOld, missedNew];
+
+    it("is listed under its own tab only, the latest start first", () => {
+      expect(ids(incomingJobs(all, "missed", now))).toEqual(["missed-new", "missed-old"]);
+      for (const tab of ["unassigned", "assigned", "inProgress", "overdue", "all"] as const) {
+        expect(ids(incomingJobs(all, tab, now)), tab).not.toContain("missed-old");
+        expect(ids(incomingJobs(all, tab, now)), tab).not.toContain("missed-new");
+      }
+    });
+
+    it("is counted in its own tab, and a window that ends this very moment is already over", () => {
+      expect(incomingCounts(all, now)).toEqual({ unassigned: 3, assigned: 2, inProgress: 1, overdue: 0, missed: 2, completedThisWeek: 1 });
+      const ending = job({ id: "ending", endsAt: now.toISOString() });
+      expect(incomingJobs([ending], "unassigned", now)).toEqual([]);
+      expect(ids(incomingJobs([ending], "missed", now))).toEqual(["ending"]);
+    });
+  });
+
+  it("puts every unfinished job in exactly one of the first five tabs", () => {
     const stale = job({ id: "stale", cleanerId: "c1", cleanerName: "Wulan", startsAt: "2026-10-30T02:00:00.000Z", endsAt: "2026-10-30T04:00:00.000Z", checkedInAt: "2026-10-30T02:05:00.000Z" });
-    const all = [...jobs, stale];
-    expect(incomingJobs(all, null, now).map((item) => item.id)).toContain("stale");
-    expect(incomingJobs(all, "inProgress", now).map((item) => item.id)).toEqual(["live"]);
-    expect(incomingCounts(all, now)).toEqual({ unassigned: 1, assigned: 1, inProgress: 1, completedThisWeek: 1 });
+    const missed = job({ id: "missed", startsAt: "2026-10-20T02:00:00.000Z", endsAt: "2026-10-20T04:00:00.000Z" });
+    const all = [...jobs, stale, missed];
+    const tabs = ["unassigned", "assigned", "inProgress", "overdue", "missed"] as const;
+    const listed = tabs.flatMap((tab) => ids(incomingJobs(all, tab, now)));
+    expect(new Set(listed).size).toBe(listed.length);
+    expect(listed.sort()).toEqual(all.filter((item) => !item.completedAt).map((item) => item.id).sort());
+    const counts = incomingCounts(all, now);
+    expect(tabs.map((tab) => counts[tab])).toEqual(tabs.map((tab) => incomingJobs(all, tab, now).length));
   });
 
-  it("counts each status, and the jobs finished in this Jakarta week (Monday to Sunday)", () => {
-    expect(incomingCounts(jobs, now)).toEqual({ unassigned: 1, assigned: 1, inProgress: 1, completedThisWeek: 1 });
+  it("counts each tab, and the jobs finished in this Jakarta week (Monday to Sunday)", () => {
+    expect(incomingCounts(jobs, now)).toEqual({ unassigned: 3, assigned: 2, inProgress: 1, overdue: 0, missed: 0, completedThisWeek: 1 });
   });
 
-  it("reads the status filter from the address", () => {
-    expect(parseIncomingStatus("assigned")).toBe("assigned");
-    expect(parseIncomingStatus("completed")).toBeNull();
-    expect(parseIncomingStatus(undefined)).toBeNull();
+  it("names the order each tab is listed in", () => {
+    expect(incomingOrder("unassigned")).toBe("newestOrder");
+    expect(incomingOrder("all")).toBe("newestOrder");
+    expect(incomingOrder("assigned")).toBe("earliestStart");
+    expect(incomingOrder("inProgress")).toBe("earliestStart");
+    expect(incomingOrder("overdue")).toBe("latestStart");
+    expect(incomingOrder("missed")).toBe("latestStart");
+  });
+
+  it("reads the tab from the address, and opens on Perlu petugas when it names none", () => {
+    for (const tab of ["unassigned", "assigned", "inProgress", "overdue", "missed", "all"] as const) {
+      expect(parseIncomingStatus(tab)).toBe(tab);
+    }
+    expect(parseIncomingStatus(undefined)).toBe("unassigned");
+    expect(parseIncomingStatus("")).toBe("unassigned");
+    expect(parseIncomingStatus("completed")).toBe("unassigned");
+    expect(parseIncomingStatus(["missed", "all"])).toBe("missed");
   });
 });
 

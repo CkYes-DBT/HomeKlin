@@ -1,12 +1,14 @@
-import { CircleCheck, Clock, Wallet } from "lucide-react";
+import { ArrowRight, CircleCheck, Clock, ClipboardList, Wallet } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Notice } from "@/components/admin/notice";
 import { StatusPill } from "@/components/back-office/status-pill";
 import { DailyBars, ShareBars, StatTile } from "@/components/back-office/summary-pieces";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Link } from "@/i18n/navigation";
 import { AgencyError, getMyAgency } from "@/lib/agency/agency";
 import { getCatalogServices } from "@/lib/catalog/cached";
 import { formatRupiah } from "@/lib/format";
+import { JobsError, listAgencyJobs } from "@/lib/jobs/jobs";
 import {
   getAgencyFeesByCleaner,
   getAgencyFeesByService,
@@ -21,8 +23,9 @@ import {
 } from "@/lib/payouts";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { chartBuckets } from "@/components/owner/numbers";
-import { dailySeries, formatAgencyDate, parseDays, type DailyFee } from "./agency-views";
+import { dailySeries, formatAgencyDate, incomingCounts, parseDays, type DailyFee } from "./agency-views";
 import { FilterLinks, Panel } from "./agency-ui";
+import { AutoRefresh } from "./auto-refresh";
 import { NoAgency } from "./no-agency";
 import { jakartaToday } from "./schedule-time";
 
@@ -48,6 +51,8 @@ export async function SummaryRange({ searchParams }: { searchParams: Promise<Sea
 }
 
 type SummaryData = {
+  /** Jobs waiting for a cleaner (not those whose time has passed); 0 when the jobs could not be read. */
+  waiting: number;
   summary: AgencySummary;
   daily: AgencyFeesDailyRow[];
   byCleaner: { id: string; name: string; feeIdr: number; sharePercent: number }[];
@@ -89,6 +94,8 @@ export async function SummaryContent({ searchParams }: { searchParams: Promise<S
 
   return (
     <>
+      <AutoRefresh />
+      {data.waiting > 0 ? <WaitingNotice count={data.waiting} /> : null}
       <ul aria-label={t("statsLabel", { days })} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,--spacing(50)),1fr))] gap-4">
         <StatTile label={t("stats.total")} value={money(summary.totalFeeIdr)} hint={t("stats.totalHint", { days })} />
         <StatTile label={t("stats.jobs")} value={String(summary.jobsCount)} hint={t("stats.jobsHint")} />
@@ -109,16 +116,30 @@ export async function SummaryContent({ searchParams }: { searchParams: Promise<S
   );
 }
 
+// The jobs waiting for a cleaner, as "Pekerjaan masuk" counts them. Best effort: the summary is about money, so
+// when the jobs cannot be read the page still shows and the notice simply does not.
+async function waitingJobs(client: Awaited<ReturnType<typeof createSupabaseServerClient>>): Promise<number> {
+  try {
+    return incomingCounts(await listAgencyJobs(client), new Date()).unassigned;
+  } catch (error) {
+    if (!(error instanceof JobsError)) throw error;
+    console.error(error);
+    return 0;
+  }
+}
+
 async function readSummary(client: Awaited<ReturnType<typeof createSupabaseServerClient>>, days: ValidDays, locale: "id" | "en"): Promise<SummaryData> {
-  const [summary, daily, byCleaner, byService, payouts, services] = await Promise.all([
+  const [summary, daily, byCleaner, byService, payouts, services, waiting] = await Promise.all([
     getAgencySummary(client, days),
     getAgencyFeesDaily(client, days),
     getAgencyFeesByCleaner(client, days),
     getAgencyFeesByService(client, days),
     listAgencyPayouts(client, shownPayouts),
     getCatalogServices(),
+    waitingJobs(client),
   ]);
   return {
+    waiting,
     summary,
     daily,
     byCleaner: byCleaner.map((row) => ({ id: row.cleanerId, name: row.fullName, feeIdr: row.feeIdr, sharePercent: row.sharePercent })),
@@ -131,6 +152,33 @@ async function readSummary(client: Awaited<ReturnType<typeof createSupabaseServe
     })),
     payouts,
   };
+}
+
+// What needs the agency first: jobs with no cleaner yet, with the way to the list that assigns one. The
+// words and the icon carry it, never colour alone.
+async function WaitingNotice({ count }: { count: number }) {
+  const t = await getTranslations("AgencySummaryPage.waiting");
+  return (
+    <div
+      role="status"
+      data-testid="waiting-notice"
+      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl bg-warning-surface px-4 py-3 text-sm text-warning"
+    >
+      <p className="flex min-w-0 items-start gap-2.5">
+        <ClipboardList className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <span>
+          <span className="font-semibold">{t("title", { count })}.</span> {t("body")}
+        </span>
+      </p>
+      <Link
+        href="/agency/orders"
+        className="inline-flex min-h-touch items-center gap-1.5 font-semibold underline underline-offset-4 transition-colors duration-150 ease-out-quart hover:decoration-2 active:text-ink"
+      >
+        {t("link")}
+        <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+      </Link>
+    </div>
+  );
 }
 
 async function DailyChart({ series: days, days: count }: { series: DailyFee[]; days: number }) {
