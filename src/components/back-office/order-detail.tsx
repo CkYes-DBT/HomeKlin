@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { BackLink } from "@/components/ui/back-link";
 import { orderCutoffAt } from "@/lib/jobs/order-cutoff";
 import { Suspense, type ReactNode } from "react";
 import { initialsOf } from "@/components/auth/user-avatar";
@@ -34,6 +35,8 @@ import { SignedFeed, VideoLoading } from "./feed-tile";
 import { StatusPill } from "./status-pill";
 
 export type OrderDetailProps = {
+  /** The ticket the order was opened from, or null: the way back leads there. */
+  ticketBack: string | null;
   job: AdminJob;
   /** The order's own facts from admin_order_detail() (B2): address, note, customer, price split, times. */
   order: AdminOrderDetail;
@@ -77,7 +80,7 @@ export async function OrderDetail(props: OrderDetailProps) {
 
   const page = (
     <div className="flex flex-col gap-6">
-      <OrderBackLink label={t("back")} />
+      <OrderBackLink {...(props.ticketBack ? { href: props.ticketBack, label: t("backToTicket") } : { label: t("back") })} />
 
       <header className="flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1.5">
@@ -183,15 +186,15 @@ export async function OrderDetail(props: OrderDetailProps) {
 }
 
 /** "Kembali ke pemantauan langsung": underlined like the mock, a full 44 px target. */
-export function OrderBackLink({ label }: { label: string }) {
+export function OrderBackLink({ label, href = "/admin/monitor" }: { label: string; href?: string }) {
   return (
-    <Link
-      href="/admin/monitor"
+    <BackLink
+      href={href}
       className="inline-flex min-h-touch w-fit items-center gap-2 rounded-full pr-3 text-sm font-semibold text-primary underline underline-offset-4 transition-colors duration-150 ease-out-quart hover:decoration-2 active:text-ink"
     >
       <ArrowLeft className="size-4.5 shrink-0" aria-hidden="true" />
       {label}
-    </Link>
+    </BackLink>
   );
 }
 

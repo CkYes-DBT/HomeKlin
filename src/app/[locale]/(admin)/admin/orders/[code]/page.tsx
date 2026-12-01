@@ -49,11 +49,11 @@ type Params = PageProps<"/[locale]/admin/orders/[code]">["params"];
 // service list. The order number is checked
 // against its format before any lookup. The params are runtime data, so they are read inside
 // <Suspense> (node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.md).
-export default function AdminOrderPage({ params }: PageProps<"/[locale]/admin/orders/[code]">) {
+export default function AdminOrderPage({ params, searchParams }: PageProps<"/[locale]/admin/orders/[code]">) {
   return (
     <Suspense fallback={<GateFallback />}>
       <RoleGate roles={["admin"]}>
-        <OrderContent params={params} />
+        <OrderContent params={params} searchParams={searchParams} />
       </RoleGate>
     </Suspense>
   );
@@ -64,9 +64,10 @@ function readFailed(error: unknown): boolean {
   return error instanceof JobsError || error instanceof StreamError || error instanceof SupportError || error instanceof CatalogError;
 }
 
-async function OrderContent({ params }: { params: Params }) {
-  const [{ code: raw }, t, locale] = await Promise.all([params, getTranslations("AdminOrderPage"), getLocale()]);
+async function OrderContent({ params, searchParams }: { params: Params; searchParams: PageProps<"/[locale]/admin/orders/[code]">["searchParams"] }) {
+  const [{ code: raw }, { tiket }, t, locale] = await Promise.all([params, searchParams, getTranslations("AdminOrderPage"), getLocale()]);
   const code = parseOrderCode(raw);
+  const ticketBack = typeof tiket === "string" && /^[0-9a-f-]{36}$/i.test(tiket) ? `/admin/tickets?ticket=${tiket}` : null;
   const supabase = await createSupabaseServerClient({ writeCookies: false });
 
   let job;
@@ -108,6 +109,7 @@ async function OrderContent({ params }: { params: Params }) {
   return (
     <ClientMessages namespaces={["AdminMonitorPage"]}>
       <OrderDetail
+      ticketBack={ticketBack}
         job={job}
         order={order}
         stream={stream}

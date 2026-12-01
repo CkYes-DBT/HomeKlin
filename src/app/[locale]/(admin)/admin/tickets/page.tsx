@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/ui/back-link";
 import { ArrowLeft, MessageCircleOff, MessagesSquare, MousePointerClick } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -97,7 +98,7 @@ async function AdminTicketsContent({ searchParams }: { searchParams: SearchParam
   const jobs = await readJobs();
   const codes = new Map(jobs.map((job) => [job.id, job.orderCode]));
   const shown = filterInbox(inbox, filters, codes);
-  const order = selected ? await orderOf(jobs, selected.ticket.orderId) : undefined;
+  const order = selected ? await orderOf(jobs, selected.ticket.orderId, selected.ticket.id) : undefined;
   const live = (
     <InboxLive
       labels={{
@@ -135,13 +136,13 @@ async function AdminTicketsContent({ searchParams }: { searchParams: SearchParam
         </div>
         <div className={ticketId ? "flex flex-col gap-2" : "hidden lg:block"}>
           {ticketId ? (
-            <Link
+            <BackLink
               href={inboxHref(filters)}
               className="inline-flex min-h-touch w-fit items-center gap-2 rounded-full pr-3 text-sm font-semibold text-primary underline underline-offset-4 transition-colors duration-150 ease-out-quart hover:decoration-2 active:text-ink lg:hidden"
             >
               <ArrowLeft className="size-4.5 shrink-0" aria-hidden="true" />
               {t("back")}
-            </Link>
+            </BackLink>
           ) : null}
           {!ticketId ? (
             <EmptyState tone="forest" icon={MousePointerClick} title={t("pickTitle")}>
@@ -203,7 +204,7 @@ async function readJobs(): Promise<AdminJob[]> {
 }
 
 /** "Pesanan HK-1042, Pembersihan Rutin, Kamis, 5 November 09.00" and the order's page, if known. */
-async function orderOf(jobs: readonly AdminJob[], orderId: string | null): Promise<{ line: string; href: string } | undefined> {
+async function orderOf(jobs: readonly AdminJob[], orderId: string | null, ticketId: string): Promise<{ line: string; href: string } | undefined> {
   const job = orderId ? jobs.find((candidate) => candidate.id === orderId) : undefined;
   if (!job) return undefined;
   const [t, locale, supabase] = await Promise.all([
@@ -221,7 +222,7 @@ async function orderOf(jobs: readonly AdminJob[], orderId: string | null): Promi
   const when = `${labels.day({ date: jakartaDayOf(job.startsAt, new Date()).date, relative: null })} ${labels.time(job.startsAt)}`;
   return {
     line: service ? t("orderLine", { code: job.orderCode, service, when }) : t("orderLineShort", { code: job.orderCode, when }),
-    href: `/admin/orders/${job.orderCode}`,
+    href: `/admin/orders/${job.orderCode}?tiket=${ticketId}`,
   };
 }
 
