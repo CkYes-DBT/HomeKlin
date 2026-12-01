@@ -1,3 +1,4 @@
+import { orderClosed } from "@/lib/jobs/order-cutoff";
 import type { AdminOrderDetail } from "@/lib/jobs/admin-order";
 import type { AdminJob } from "@/lib/jobs/jobs";
 import type { StreamStatus } from "@/lib/stream/streams";
@@ -35,7 +36,7 @@ export type OrderState = "unassigned" | "assigned" | "missed" | "active" | "weak
  * customer's word too), not "no cleaner yet" or "not checked in".
  */
 export function orderState(
-  job: Pick<AdminJob, "cleanerName" | "checkedInAt" | "completedAt"> & { endsAt?: string },
+  job: Pick<AdminJob, "cleanerName" | "checkedInAt" | "completedAt"> & { startsAt?: string; endsAt?: string },
   stream: StreamStatus | null,
   now?: Date,
 ): OrderState {
@@ -43,6 +44,7 @@ export function orderState(
   if (stream === "active" || stream === "weak" || stream === "disconnected") return stream;
   if (job.checkedInAt) return "inProgress";
   if (now && job.endsAt && Date.parse(job.endsAt) <= now.getTime()) return "missed";
+  if (now && job.startsAt && !job.cleanerName && orderClosed(job.startsAt, now)) return "missed";
   return job.cleanerName ? "assigned" : "unassigned";
 }
 

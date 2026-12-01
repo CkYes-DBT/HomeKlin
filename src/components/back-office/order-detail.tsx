@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { orderCutoffAt } from "@/lib/jobs/order-cutoff";
 import { Suspense, type ReactNode } from "react";
 import { initialsOf } from "@/components/auth/user-avatar";
 import { Link } from "@/i18n/navigation";
@@ -169,7 +170,7 @@ export async function OrderDetail(props: OrderDetailProps) {
 
           <Card id="order-status" title={t("timeline.title")}>
             <Timeline
-              steps={orderTimeline(order, live ? { status: live.status, updatedAt: order.streamUpdatedAt ?? live.updatedAt } : null, state === "missed" ? job.endsAt : null)}
+              steps={orderTimeline(order, live ? { status: live.status, updatedAt: order.streamUpdatedAt ?? live.updatedAt } : null, state === "missed" ? (job.cleanerName ? job.endsAt : orderCutoffAt(job.startsAt)) : null)}
               stamp={props.stamp}
             />
           </Card>
