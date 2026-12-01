@@ -112,6 +112,8 @@ Last updated: 2026-11-26 (see "Session 2026-11-26" below for the newest state; t
 
 **2026-12-01, weak signal (same branch):** while a stream is weak, its picture is blurred more and less and now and then held while it "loads" (`src/components/stream/`), for the customer, the admin and the agency; a steady blur with reduced motion. The customer's message moved under the picture. Follows the stream's status; the clip itself always arrives whole. Unit 960, related e2e passed.
 
+**2026-12-01, every link walked (same branch):** a temporary crawl pressed every link of every role (7 sign-ins, about 115 pages and 660 links) with its own and the browser's back. Five ways back were wrong and are fixed: sign-in from help, recordings (empty, and from a filtered history), an unpaid order opened from its payment, the cleaner's job opened from the home. It presses links only; buttons rely on the specs. Unit 960; full e2e 561 passed, 2 failed and 8 did not run (one old expectation, one that passed on re-run; both files re-run twice: 57 passed).
+
 ## T40–T44 done checklist (2026-11-11)
 - **Migration numbers:** `20261111090000_agency_fees.sql`, `20261111090001_fix_order_fees_rls.sql` (RLS fix: use `my_agency_id()` instead of direct subquery)
 - **Rounding rule:** `round(price_idr * percent / 100.0)` — PostgreSQL `round()` rounds half away from zero (half-up for positive integers)
