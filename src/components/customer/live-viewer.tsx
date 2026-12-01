@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useWeakSignal, WeakLoading } from "@/components/stream/use-weak-signal";
 import { LiveIndicator } from "@/components/ui/live-indicator";
 import { Link } from "@/i18n/navigation";
 import { readStatusAnswer, readVideoLink, statusPollMs, type LiveStatus, type StatusAnswer } from "./live-status";
@@ -47,7 +48,8 @@ const outline =
 // link before this rendered (./order-live.tsx); it plays muted, looped and inline, like a live feed,
 // with a Jeda/Putar button (and no autoplay under reduced motion). About every 10 seconds it asks
 // GET /api/streams/<order id>?status=1 for the stream's state, which the API answers only for a viewer
-// still allowed to watch: a weak signal or a drop shows as a calm message over the picture, and a 404
+// still allowed to watch: a weak signal blurs the picture (src/components/stream/use-weak-signal.tsx)
+// with a calm message under it, a drop covers it, and a 404
 // (the stream ended, or the job was finished) replaces the picture with "Siaran sudah berakhir" and
 // drops the link. If the cleaner starts again, the view asks for a fresh link and carries on. When the
 // video fails (the link runs out after 10 minutes), it asks for a fresh link once, then offers a reload.
@@ -62,6 +64,7 @@ export function LiveViewer({ orderId, src: firstSrc, status: firstStatus, cleane
   const [reloading, setReloading] = useState(false);
   const [paused, setPaused] = useState(true);
   const retriedOnItsOwn = useRef(false);
+  const weak = useWeakSignal(video, shown === "weak");
 
   async function freshLink(): Promise<boolean> {
     setReloading(true);
@@ -204,6 +207,7 @@ export function LiveViewer({ orderId, src: firstSrc, status: firstStatus, cleane
             playsInline
             preload="auto"
             aria-label={t("playerLabel")}
+            {...weak.videoProps}
             onError={handleError}
             onPlay={() => setPaused(false)}
             onPause={() => setPaused(true)}
@@ -214,15 +218,7 @@ export function LiveViewer({ orderId, src: firstSrc, status: firstStatus, cleane
         ) : (
           <div className="aspect-video w-full" />
         )}
-        {shown === "weak" ? (
-          <div className="absolute inset-x-2 bottom-2 flex items-start gap-2.5 rounded-md bg-card/95 px-3 py-2.5">
-            <SignalLow className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
-            <div className="flex min-w-0 flex-col text-sm">
-              <p className="font-semibold text-ink">{t("weakTitle")}</p>
-              <p className="text-ink-muted">{t("weakBody")}</p>
-            </div>
-          </div>
-        ) : null}
+        <WeakLoading show={weak.stalled && !paused} label={t("buffering")} />
         {shown === "disconnected" ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card/90 px-6 text-center">
             <LoaderCircle className="size-6 shrink-0 animate-spin text-primary" aria-hidden="true" />
@@ -235,6 +231,16 @@ export function LiveViewer({ orderId, src: firstSrc, status: firstStatus, cleane
           <LiveIndicator label={t("liveBadge")} />
         </div>
       </div>
+      {/* Under the picture: over it, it hid what the weak signal still shows. */}
+      {shown === "weak" ? (
+        <div className="flex items-start gap-2.5 rounded-md bg-warning-surface px-3 py-2.5">
+          <SignalLow className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
+          <div className="flex min-w-0 flex-col text-sm">
+            <p className="font-semibold text-ink">{t("weakTitle")}</p>
+            <p className="text-ink">{t("weakBody")}</p>
+          </div>
+        </div>
+      ) : null}
 
       <div aria-live="polite" className="empty:hidden">
         {reloading ? (
