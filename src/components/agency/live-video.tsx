@@ -3,6 +3,8 @@
 import { CircleAlert, CircleStop, LoaderCircle, RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useWeakSignal, WeakLoading } from "@/components/stream/use-weak-signal";
+import { useLiveState } from "./live-state";
 
 // One live stream's video on the agency's "Rekaman" page (T29), as on the admin monitor
 // (src/components/back-office/feed-video.tsx): the 10-minute link the server made for this agency,
@@ -35,6 +37,8 @@ export function LiveVideo({ orderId, src: firstSrc, initialProblem, label }: Liv
   const [problem, setProblem] = useState<Problem | null>(initialProblem ?? (firstSrc ? null : "failed"));
   const [reloading, setReloading] = useState(false);
   const retriedOnItsOwn = useRef(false);
+  const { status } = useLiveState();
+  const weak = useWeakSignal(video, status === "weak");
 
   async function reload() {
     setReloading(true);
@@ -101,6 +105,7 @@ export function LiveVideo({ orderId, src: firstSrc, initialProblem, label }: Liv
           autoPlay
           preload="metadata"
           aria-label={label}
+          {...weak.videoProps}
           aria-hidden={failed || undefined}
           onError={handleError}
           className="size-full object-cover"
@@ -108,6 +113,7 @@ export function LiveVideo({ orderId, src: firstSrc, initialProblem, label }: Liv
           <p className="p-4 text-sm text-ink-muted">{t("unsupported")}</p>
         </video>
       )}
+      <WeakLoading show={Boolean(src) && !ended && !failed && !reloading && weak.stalled} label={t("buffering")} />
       <div
         aria-live="polite"
         className={ended || failed || reloading ? "absolute inset-0 flex flex-col items-center justify-center gap-1 bg-sunken p-4 text-center" : "sr-only"}

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { StreamError, watchStream, type LiveStream } from "@/lib/stream/streams";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { LiveStateProvider } from "./live-state";
 import { LiveStatus } from "./live-status";
 import { LiveVideo } from "./live-video";
 
@@ -27,6 +28,7 @@ export async function LiveTile({ stream, serviceName, areaName, startedAt }: Liv
   const titleId = `live-${stream.orderId}`;
   return (
     <li data-stream={stream.orderId} className="min-w-0">
+      <LiveStateProvider initial={stream.status}>
       <article aria-labelledby={titleId} className="flex h-full flex-col gap-3 rounded-lg bg-card p-3">
         <Suspense
           fallback={
@@ -42,7 +44,7 @@ export async function LiveTile({ stream, serviceName, areaName, startedAt }: Liv
             <h3 id={titleId} className="min-w-0 font-semibold break-words text-ink">
               {cleaner}
             </h3>
-            <LiveStatus orderId={stream.orderId} initial={stream.status} />
+            <LiveStatus orderId={stream.orderId} />
           </div>
           <p className="text-sm text-ink">
             {serviceName ?? t("serviceFallback")}
@@ -54,6 +56,7 @@ export async function LiveTile({ stream, serviceName, areaName, startedAt }: Liv
           </p>
         </div>
       </article>
+      </LiveStateProvider>
     </li>
   );
 }

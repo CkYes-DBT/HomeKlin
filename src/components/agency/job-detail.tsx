@@ -19,6 +19,7 @@ import { formatAgencyDate, parsePastRecording, parseSearch, type IncomingStatus 
 import { Initials, JobStatus, Panel, UrgentPill } from "./agency-ui";
 import { isUrgent, orderCutoffAt } from "@/lib/jobs/order-cutoff";
 import { AssignCleaner } from "./assign-cleaner";
+import { LiveStateProvider } from "./live-state";
 import { LiveStatus } from "./live-status";
 import { SignedVideo } from "./live-tile";
 import { NoAgency } from "./no-agency";
@@ -274,7 +275,8 @@ async function Video({ job, stream, serviceName, missed }: { job: AgencyJob; str
 
   if (job.checkedInAt && stream) {
     return (
-      <Panel id="video-title" title={t("liveTitle")} action={<LiveStatus orderId={job.id} initial={stream.status} />}>
+      <LiveStateProvider initial={stream.status}>
+      <Panel id="video-title" title={t("liveTitle")} action={<LiveStatus orderId={job.id} />}>
         <Suspense
           fallback={
             <div aria-busy="true" className="flex aspect-video w-full items-center justify-center rounded-md bg-frame">
@@ -290,6 +292,7 @@ async function Video({ job, stream, serviceName, missed }: { job: AgencyJob; str
           {t("recordingAfter")}
         </p>
       </Panel>
+      </LiveStateProvider>
     );
   }
 

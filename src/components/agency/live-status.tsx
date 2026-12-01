@@ -2,8 +2,9 @@
 
 import { CircleStop, SignalMedium, WifiOff, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { StreamStatus } from "@/lib/stream/streams";
+import { useLiveState } from "./live-state";
 
 // A live stream's status on the agency's "Rekaman" page (T29), kept current the way the admin monitor
 // does it (src/components/back-office/feed-status.tsx): every 10 seconds it asks
@@ -23,9 +24,9 @@ const styles: Record<Exclude<StreamStatus, "active">, { Icon: LucideIcon; pill: 
 
 const isStatus = (value: unknown): value is StreamStatus => typeof value === "string" && (statuses as readonly string[]).includes(value);
 
-export function LiveStatus({ orderId, initial }: { orderId: string; initial: StreamStatus }) {
+export function LiveStatus({ orderId }: { orderId: string }) {
   const t = useTranslations("AgencyLiveStream");
-  const [status, setStatus] = useState(initial);
+  const { status, setStatus } = useLiveState();
   const ended = status === "ended";
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export function LiveStatus({ orderId, initial }: { orderId: string; initial: Str
       }
     }, statusPollMilliseconds);
     return () => window.clearInterval(timer);
-  }, [orderId, ended]);
+  }, [orderId, ended, setStatus]);
 
   const label = t(`status.${status}`);
   if (status === "active") {
