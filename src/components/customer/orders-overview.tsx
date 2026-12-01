@@ -13,6 +13,7 @@ import { initialsOf } from "./job-progress";
 import { HelpCard } from "./order-details";
 import { OrderList } from "./order-list";
 import { getOrderWords } from "./order-status";
+import { PointsCard } from "./points-card";
 import { splitOrders } from "./orders-overview-data";
 
 type OrdersOverviewProps = {
@@ -161,6 +162,7 @@ export async function OrdersOverview({ orders, serviceName, account, now }: Orde
             <p className="mt-4 text-sm text-ink-muted">{t("accountBody")}</p>
             <SignOutButton className="mt-4 w-fit" />
           </section>
+          <PointsCard now={now} />
           <section aria-labelledby="tentang-rekaman" className={flowCard}>
             <h2 id="tentang-rekaman" className={flowCardTitle}>
               {t("recordingTitle")}
