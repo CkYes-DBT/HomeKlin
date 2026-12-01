@@ -2,7 +2,7 @@
 // notification). The keys are message keys of "PaymentMethod"; a type HomeKlin has no word for reads
 // as "other", and an order not paid yet has none.
 
-export type PaymentMethodKey = "qris" | "bankTransfer" | "card" | "ewallet" | "store" | "other";
+export type PaymentMethodKey = "qris" | "bankTransfer" | "card" | "ewallet" | "store" | "points" | "other";
 
 const methods: Record<string, PaymentMethodKey> = {
   qris: "qris",
@@ -13,6 +13,8 @@ const methods: Record<string, PaymentMethodKey> = {
   gopay: "ewallet",
   shopeepay: "ewallet",
   cstore: "store",
+  // Paid whole with refund points (20261202120000_refund_points.sql); never from Midtrans.
+  points: "points",
 };
 
 /**

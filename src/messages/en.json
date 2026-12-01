@@ -595,7 +595,7 @@
     "errorBody": "Something went wrong while reading your order. Reload the page to try again.",
     "retry": "Reload",
     "detailsLeadAwaiting": "The job's time has passed and the cleaner has not checked out. Contact support if something needs checking.",
-    "detailsLeadMissed": "The booked time passed without a cleaner checking in, so this job did not take place.",
+    "detailsLeadMissed": "No cleaner was assigned or checked in in time, so this job did not take place.",
     "detailsLeadCompleted": "This job is done.",
     "paidWith": "{method}, {price}",
     "helpLabel": "Help",
@@ -725,6 +725,7 @@
       "notFound": "This order was not found in your account.",
       "notPayable": "This order is no longer awaiting payment. Reload the page to see its status.",
       "paymentUnavailable": "The payment could not be started. Please try again in a moment.",
+      "pointsRefused": "The points cannot be used for this order yet. Reload the page and try again.",
       "closed": "The time to pay has run out: orders close 1.5 hours before the visit. Please choose another time.",
       "tooManyAttempts": "Too many attempts for this order. Contact our support to pay for it.",
       "invalidChoice": "This way to pay is not available. Choose another."
@@ -2250,12 +2251,31 @@
     "barNoTime": "No time chosen yet",
     "barWindow": "{start}-{end} WIB"
   },
+  "Points": {
+    "title": "Refund points",
+    "amount": "{points, number} points",
+    "body": "1 point is worth Rp 1 on your next order, and cannot be exchanged for money.",
+    "historyLabel": "Points history",
+    "earned": "Order {code} did not take place",
+    "used": "Used for order {code}",
+    "price": "Service price",
+    "usedRow": "Points used",
+    "useTitle": "Use refund points",
+    "useWhole": "You have {balance}. They can pay for this whole order with {use}.",
+    "usePart": "You have {balance}. Use {use}, then pay the remaining {rest} with a method below.",
+    "payWhole": "Pay with {use}",
+    "payPart": "Use {use}",
+    "missedTitle": "Book another time",
+    "missedBody": "Your payment became {points}, which you can use on your next order.",
+    "bookAgain": "Book again"
+  },
   "PaymentMethod": {
     "qris": "QRIS",
     "bankTransfer": "Virtual account",
     "card": "Credit or debit card",
     "ewallet": "E-wallet",
     "store": "Retail store",
+    "points": "Refund points",
     "other": "Another method"
   },
   "OrderHero": {
@@ -2267,7 +2287,7 @@
     "headlineAwaiting": "Waiting to be confirmed as done",
     "headlineMissed": "This order did not take place",
     "missedName": "No cleaner",
-    "missedBody": "The booked time has passed. Contact support if you need a new time.",
+    "missedBody": "Please choose another time, or contact support if you need help.",
     "unassignedBody": "Their name and photo appear here once assigned.",
     "checkedInFact": "Checked in at your address at {time} WIB",
     "liveFact": "You can watch it live from this page",

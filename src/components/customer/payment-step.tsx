@@ -5,6 +5,7 @@ import { ClientMessages } from "@/i18n/client-messages";
 import { Link } from "@/i18n/navigation";
 import type { CustomerOrder } from "@/lib/booking/orders";
 import { formatRupiah } from "@/lib/format";
+import { pointsFor, type MyPoints } from "@/lib/points/points";
 import type { PaymentDetails } from "@/lib/payment/methods";
 import { BookingStepper } from "./booking-stepper";
 import { flowCard, flowCardTitle, flowNote, flowPageTitle, flowPrimaryButton, flowTextLink } from "./flow-styles";
@@ -32,12 +33,31 @@ export async function PaymentStep({
   areaName,
   cameBackFromPayment,
   details,
-}: StepProps & { cameBackFromPayment: boolean; details: PaymentDetails | null }) {
+  points,
+}: StepProps & { cameBackFromPayment: boolean; details: PaymentDetails | null; points: MyPoints }) {
   const locale = await getLocale();
-  const [t, tPayment, words] = await Promise.all([getTranslations("PaymentStep"), getTranslations("Payment"), getOrderWords(locale)]);
+  const [t, tPayment, tPoints, words] = await Promise.all([
+    getTranslations("PaymentStep"),
+    getTranslations("Payment"),
+    getTranslations("Points"),
+    getOrderWords(locale),
+  ]);
   const awaiting = order.status === "pending_payment";
   // Midtrans' public key, for paying by card; without it the card option is left out.
   const clientKey = process.env.MIDTRANS_CLIENT_KEY?.trim() || null;
+
+  // Refund points (2026-12-01): used on this order already, or offered for it.
+  const used = points.entries.find((entry) => entry.kind === "used" && entry.orderId === order.id)?.points ?? 0;
+  const rest = order.priceIdr - used;
+  const offered = used > 0 ? 0 : pointsFor(order.priceIdr, points.balance);
+  const offer = offered > 0
+    ? {
+        balanceText: tPoints("amount", { points: points.balance }),
+        useText: tPoints("amount", { points: offered }),
+        restText: formatRupiah(order.priceIdr - offered, locale),
+        whole: offered === order.priceIdr,
+      }
+    : null;
 
   const summary = (
     <>
@@ -52,11 +72,17 @@ export async function PaymentStep({
           { term: t("fields.window"), value: words.arrival(order) },
           { term: t("fields.area"), value: areaName },
           { term: t("fields.address"), value: order.address },
+          ...(used > 0
+            ? [
+                { term: tPoints("price"), value: formatRupiah(order.priceIdr, locale) },
+                { term: tPoints("usedRow"), value: `-${tPoints("amount", { points: used })}` },
+              ]
+            : []),
         ]}
       />
       <div className="mt-4 flex items-baseline justify-between gap-4">
         <p className="font-semibold text-ink">{t("total")}</p>
-        <p className="font-display text-price font-semibold whitespace-nowrap text-ink tabular-nums">{formatRupiah(order.priceIdr, locale)}</p>
+        <p className="font-display text-price font-semibold whitespace-nowrap text-ink tabular-nums">{formatRupiah(rest, locale)}</p>
       </div>
     </>
   );
@@ -104,12 +130,13 @@ export async function PaymentStep({
         ) : null}
 
         {awaiting ? (
-          <ClientMessages namespaces={["Payment", "PaymentChooser", "BookingBar"]}>
+          <ClientMessages namespaces={["Payment", "PaymentChooser", "BookingBar", "Points"]}>
             <PaymentCheckout
               orderId={order.id}
               details={details}
               clientKey={clientKey}
-              amountText={formatRupiah(order.priceIdr, locale)}
+              amountText={formatRupiah(rest, locale)}
+              points={offer}
               summary={summary}
               footer={seeOrder}
               note={emailNote}

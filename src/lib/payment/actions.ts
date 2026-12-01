@@ -23,6 +23,7 @@ export type PaymentFailureKey =
   | "notFound"
   | "notPayable"
   | "closed"
+  | "pointsRefused"
   | "paymentUnavailable"
   | "tooManyAttempts"
   | "invalidChoice";
@@ -135,6 +136,22 @@ export async function payOrder(input: unknown): Promise<PayResult> {
     ...(charge.authenticateUrl ? { authenticateUrl: charge.authenticateUrl } : {}),
     ...(charge.declined ? { declined: true } : {}),
   };
+}
+
+/** "Pakai poin": the customer's refund points on their own waiting order (use_points checks everything). */
+export async function applyPoints(input: unknown): Promise<ChangeResult> {
+  if (!(await authorize(["customer"]))) return { ok: false, error: "notCustomer" };
+
+  const given = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
+  const orderId = orderIdSchema.safeParse(given.orderId);
+  if (!orderId.success) return { ok: false, error: "notFound" };
+
+  const supabase = await createSupabaseServerClient({ writeCookies: true });
+  const { error } = await supabase.rpc("use_points", { p_order: orderId.data });
+  if (!error) return { ok: true };
+  if (error.message === "order_closed") return { ok: false, error: "closed" };
+  if (error.message === "order_not_payable") return { ok: false, error: "notPayable" };
+  return { ok: false, error: "pointsRefused" };
 }
 
 /** "Ganti cara bayar": leaves the method that was charged, so the customer can choose again. */

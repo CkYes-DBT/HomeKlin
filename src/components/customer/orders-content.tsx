@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth/dal";
 import { listMyOrders, type CustomerOrder } from "@/lib/booking/orders";
 import { getCatalogServices, getServiceAreas } from "@/lib/catalog/cached";
 import type { Service, ServiceArea } from "@/lib/catalog/catalog";
+import { readMyPoints } from "@/lib/points/points";
 import { readPaymentState } from "@/lib/payment/state";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseOpenedOrderId, paymentHrefFromOrders } from "./booking-query";
@@ -115,8 +116,12 @@ export async function PaymentContent({ searchParams }: { searchParams: Promise<S
   const areaName = read.areas.find((candidate) => candidate.id === order.areaId)?.name[locale] ?? order.areaId;
   if (order.status === "paid") return <PaymentConfirmed order={order} serviceName={serviceName} areaName={areaName} />;
   // The method already charged for a waiting order, so a reload shows the same account number or QR code.
-  const details = order.status === "pending_payment" ? await readPaymentState(await createSupabaseServerClient({ writeCookies: false }), order.id) : null;
-  return <PaymentStep order={order} serviceName={serviceName} areaName={areaName} cameBackFromPayment={cameBackFromPayment(params)} details={details} />;
+  const client = await createSupabaseServerClient({ writeCookies: false });
+  const [details, points] = await Promise.all([
+    order.status === "pending_payment" ? readPaymentState(client, order.id) : null,
+    readMyPoints(client),
+  ]);
+  return <PaymentStep order={order} serviceName={serviceName} areaName={areaName} cameBackFromPayment={cameBackFromPayment(params)} details={details} points={points} />;
 }
 
 export async function OrdersContentUnavailable() {

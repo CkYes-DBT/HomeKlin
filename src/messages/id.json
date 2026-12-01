@@ -595,7 +595,7 @@
     "errorBody": "Ada gangguan saat membaca pesanan Anda. Muat ulang halaman untuk mencoba lagi.",
     "retry": "Muat ulang",
     "detailsLeadAwaiting": "Waktu pekerjaan sudah lewat dan Petugas belum check-out. Hubungi bantuan bila ada yang perlu dicek.",
-    "detailsLeadMissed": "Jadwal sudah lewat tanpa Petugas check-in, jadi pekerjaan ini tidak terlaksana.",
+    "detailsLeadMissed": "Tidak ada Petugas yang ditugaskan atau check-in pada waktunya, jadi pekerjaan ini tidak terlaksana.",
     "detailsLeadCompleted": "Pekerjaan ini sudah selesai.",
     "paidWith": "{method}, {price}",
     "helpLabel": "Bantuan",
@@ -725,6 +725,7 @@
       "notFound": "Pesanan ini tidak ditemukan di akun Anda.",
       "notPayable": "Pesanan ini tidak lagi menunggu pembayaran. Muat ulang halaman untuk melihat statusnya.",
       "paymentUnavailable": "Pembayaran belum dapat dimulai. Coba lagi dalam beberapa saat.",
+      "pointsRefused": "Poin belum bisa dipakai untuk pesanan ini. Muat ulang halaman lalu coba lagi.",
       "closed": "Waktu membayar sudah habis: pesanan ditutup 1,5 jam sebelum jadwal. Silakan pilih jadwal lain.",
       "tooManyAttempts": "Terlalu banyak percobaan untuk pesanan ini. Hubungi bantuan kami untuk membayarnya.",
       "invalidChoice": "Cara membayar ini tidak tersedia. Pilih cara lain."
@@ -2250,12 +2251,31 @@
     "barNoTime": "Jam belum dipilih",
     "barWindow": "{start}-{end} WIB"
   },
+  "Points": {
+    "title": "Poin refund",
+    "amount": "{points, number} poin",
+    "body": "1 poin bernilai Rp1 untuk pesanan berikutnya, dan tidak bisa diuangkan.",
+    "historyLabel": "Riwayat poin",
+    "earned": "Pesanan {code} tidak terlaksana",
+    "used": "Dipakai untuk pesanan {code}",
+    "price": "Harga layanan",
+    "usedRow": "Poin dipakai",
+    "useTitle": "Pakai poin refund",
+    "useWhole": "Anda punya {balance}. Pesanan ini bisa dibayar penuh dengan {use}.",
+    "usePart": "Anda punya {balance}. Pakai {use}, lalu bayar sisanya {rest} dengan cara bayar di bawah.",
+    "payWhole": "Bayar dengan {use}",
+    "payPart": "Pakai {use}",
+    "missedTitle": "Pesan jadwal lain",
+    "missedBody": "Pembayaran Anda menjadi {points}, yang bisa dipakai saat memesan lagi.",
+    "bookAgain": "Pesan lagi"
+  },
   "PaymentMethod": {
     "qris": "QRIS",
     "bankTransfer": "Virtual account",
     "card": "Kartu kredit atau debit",
     "ewallet": "Dompet digital",
     "store": "Gerai ritel",
+    "points": "Poin refund",
     "other": "Metode lain"
   },
   "OrderHero": {
@@ -2267,7 +2287,7 @@
     "headlineAwaiting": "Menunggu konfirmasi selesai",
     "headlineMissed": "Pesanan ini tidak terlaksana",
     "missedName": "Tidak ada Petugas",
-    "missedBody": "Jadwalnya sudah lewat. Hubungi bantuan bila Anda perlu jadwal baru.",
+    "missedBody": "Silakan pilih jadwal lain, atau hubungi bantuan bila perlu.",
     "unassignedBody": "Nama dan fotonya tampil di sini setelah ditugaskan.",
     "checkedInFact": "Check-in di alamat Anda pukul {time} WIB",
     "liveFact": "Dapat ditonton langsung dari halaman ini",

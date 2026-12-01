@@ -4,7 +4,7 @@ import { CircleAlert, LoaderCircle, Lock, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
-import { changePaymentMethod, payOrder, type PaymentFailureKey } from "@/lib/payment/actions";
+import { applyPoints, changePaymentMethod, payOrder, type PaymentFailureKey } from "@/lib/payment/actions";
 import { isMidtransAddress, type Bank, type PaymentChoice, type PaymentDetails } from "@/lib/payment/methods";
 import { BookingBar } from "./booking-bar";
 import { parseCard, type CardFields } from "./card-input";
@@ -12,6 +12,7 @@ import { flowCard, flowOutlineButton, flowPrimaryButton } from "./flow-styles";
 import { authenticateCard, getCardToken, type CardError } from "./midtrans-card";
 import { PaymentMethods, type MethodKey } from "./payment-methods";
 import { PaymentWaiting } from "./payment-waiting";
+import { PointsChoice, type PointsOffer } from "./points-choice";
 
 type Props = {
   orderId: string;
@@ -28,6 +29,8 @@ type Props = {
   note: ReactNode;
   /** The service's name, for the phone bar. */
   serviceName: string;
+  /** What the customer's refund points would pay of this order, or null when there is nothing to offer. */
+  points: PointsOffer | null;
 };
 
 /** The id of the card's own "Bayar sekarang": while it is on screen, the phone bar steps aside. */
@@ -45,7 +48,7 @@ const emptyCard: CardFields = { number: "", expiry: "", cvv: "" };
 // shown in a frame over this one. On phones the button sits under the order card, far below the
 // methods, so a bar with the service, the chosen method, the price and its own "Bayar sekarang" stays
 // above the bottom navigation, as on steps 1 and 2 (./booking-bar.tsx; 2026-11-20, UX audit item 9).
-export function PaymentCheckout({ orderId, details, clientKey, amountText, summary, footer, note, serviceName }: Props) {
+export function PaymentCheckout({ orderId, details, clientKey, amountText, summary, footer, note, serviceName, points }: Props) {
   const t = useTranslations("PaymentChooser");
   const tp = useTranslations("Payment");
   const locale = useLocale();
@@ -120,6 +123,21 @@ export function PaymentCheckout({ orderId, details, clientKey, amountText, summa
     }
   }
 
+  async function usePointsNow() {
+    if (busy) return;
+    setError(null);
+    setPresses((count) => count + 1);
+    if (!navigator.onLine) return setError(t("errors.offline"));
+    setWorking(true);
+    try {
+      const result = await applyPoints({ orderId });
+      if (!result.ok) return setError(failure(result.error));
+      refresh();
+    } finally {
+      setWorking(false);
+    }
+  }
+
   const alert = (
     <div role="alert" aria-atomic="true">
       {error ? (
@@ -156,6 +174,7 @@ export function PaymentCheckout({ orderId, details, clientKey, amountText, summa
     <form onSubmit={pay} noValidate className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-6">
       <div className="flex min-w-0 flex-col gap-3">
         {alert}
+        {points && !details ? <PointsChoice offer={points} busy={busy} onUse={usePointsNow} /> : null}
         {details ? (
           <PaymentWaiting details={details} amountText={amountText} changing={busy} onChange={change} />
         ) : (
