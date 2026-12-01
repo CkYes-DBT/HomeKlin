@@ -631,6 +631,7 @@
     "listNone": "Rekaman tidak tersedia"
   },
   "LiveStream": {
+    "buffering": "Memuat…",
     "title": "Tonton langsung",
     "liveBadge": "Siaran langsung",
     "cleanerRole": "Petugas HomeKlin",
@@ -1368,6 +1369,7 @@
     "unavailable": "Perubahan belum bisa disimpan. Coba lagi sebentar lagi."
   },
   "AgencyLiveStream": {
+    "buffering": "Memuat…",
     "videoLabel": "Siaran langsung {name}",
     "region": "Siaran {name}, {service}",
     "started": "Mulai {time} WIB",
@@ -1396,6 +1398,7 @@
     "expiredBody": "Rekaman dihapus otomatis 7 hari setelah pekerjaan selesai, jadi tidak bisa diputar lagi."
   },
   "AdminMonitorPage": {
+    "buffering": "Memuat…",
     "title": "Pemantauan langsung",
     "summary": "{live, plural, other {# pekerjaan sedang berlangsung}}. {troubled, plural, other {# terkendala}}.",
     "summaryWaiting": "{waiting, plural, other {# belum check-in}}.",

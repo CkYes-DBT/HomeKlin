@@ -631,6 +631,7 @@
     "listNone": "No recording"
   },
   "LiveStream": {
+    "buffering": "Loading…",
     "title": "Watch live",
     "liveBadge": "Live",
     "cleanerRole": "HomeKlin cleaner",
@@ -1368,6 +1369,7 @@
     "unavailable": "The change could not be saved. Try again in a moment."
   },
   "AgencyLiveStream": {
+    "buffering": "Loading…",
     "videoLabel": "Live stream of {name}",
     "region": "Stream of {name}, {service}",
     "started": "Started at {time} WIB",
@@ -1396,6 +1398,7 @@
     "expiredBody": "Recordings are deleted automatically 7 days after the job is done, so this one can no longer be played."
   },
   "AdminMonitorPage": {
+    "buffering": "Loading…",
     "title": "Live monitoring",
     "summary": "{live, plural, one {# job} other {# jobs}} in progress. {troubled, plural, other {# having trouble}}.",
     "summaryWaiting": "{waiting, plural, other {# not checked in yet}}.",
