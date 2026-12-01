@@ -2417,6 +2417,7 @@
       "sandbox": {
         "title": "Mode uji Midtrans",
         "body": "Tidak ada uang yang dipindahkan. Untuk menyelesaikan pembayaran ini, buka simulator Midtrans dan masukkan nomor atau kode di atas.",
+        "qrisBody": "Tidak ada uang yang dipindahkan. Untuk menyelesaikan pembayaran ini, salin alamat gambar QR di atas (klik kanan atau tekan lama), lalu tempel di simulator Midtrans.",
         "link": "Buka simulator Midtrans"
       }
     },

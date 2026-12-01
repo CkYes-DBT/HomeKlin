@@ -2417,6 +2417,7 @@
       "sandbox": {
         "title": "Midtrans test mode",
         "body": "No money moves. To complete this payment, open the Midtrans simulator and enter the number or code above.",
+        "qrisBody": "No money moves. To complete this payment, copy the address of the QR image above (right-click or long press) and paste it in the Midtrans simulator.",
         "link": "Open the Midtrans simulator"
       }
     },

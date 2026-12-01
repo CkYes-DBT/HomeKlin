@@ -107,7 +107,7 @@ export function PaymentWaiting({ details, amountText, changing, onChange }: Prop
       {details.method !== "card" ? (
         <div className="flex flex-col items-start gap-2 rounded-md bg-warning-surface p-4 text-sm text-warning">
           <p>
-            <strong className="font-semibold">{t("waiting.sandbox.title")}.</strong> {t("waiting.sandbox.body")}
+            <strong className="font-semibold">{t("waiting.sandbox.title")}.</strong> {t(details.method === "qris" ? "waiting.sandbox.qrisBody" : "waiting.sandbox.body")}
           </p>
           <a
             href={simulatorAddress(details)}
