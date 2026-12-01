@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { listFreeSlots, listServiceAreas, listServices } from "@/lib/catalog/catalog";
+import { giveCleaners } from "./cleaners";
 import { adminClient, createTestUser, deleteTestUsers, visitorClient, type TestUser } from "./test-project";
 
 // The catalog (T7, supabase/migrations/20261024100000_catalog.sql), checked against the real database
@@ -45,6 +46,8 @@ beforeAll(async () => {
   ]).select("id, key"));
   const id = (key: string) => (agencies ?? []).find((agency) => agency.key === key)?.id as string;
   const a = id(agencyKeys.a);
+  await giveCleaners(a, 1);
+  await giveCleaners(id(agencyKeys.b), 1);
   const b = id(agencyKeys.b);
 
   // Agency A serves north and both; agency B serves both; nobody serves none.

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { giveCleaners } from "./cleaners";
 import { adminClient, createTestUser, deleteTestUsers, type TestUser } from "./test-project";
 
 // Starting a payment (T10, supabase/migrations/20261026090000_payments.sql), against the real test
@@ -26,6 +27,7 @@ beforeAll(async () => {
   await admin.from("service_areas").insert({ id: area, name_id: "Uji Bayar", name_en: "Test Pay" });
   const { data: agency } = await admin.from("agencies").insert({ key: `${prefix}-a`, name: "Uji Agensi" }).select("id").single();
   await admin.from("agency_areas").insert({ agency_id: agency?.id, area_id: area });
+  await giveCleaners(agency?.id, 14);
   await admin.from("services").insert({
     id: serviceId, category: "rooms", name_id: "Uji Bayar", name_en: "Test Payment",
     description_id: "Layanan uji.", description_en: "A test service.", price_idr: 99000, duration_minutes: 60,

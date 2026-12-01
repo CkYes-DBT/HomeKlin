@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { listMyOrders } from "@/lib/booking/orders";
+import { giveCleaners } from "./cleaners";
 import { adminClient, createTestUser, deleteTestUsers, visitorClient, type TestUser } from "./test-project";
 
 // Booking with automatic routing (T9, supabase/migrations/20261025090000_orders.sql), against the real
@@ -63,6 +64,8 @@ beforeAll(async () => {
     .select("id, key");
   agencyA = agencies?.find((row) => row.key === `${prefix}-a`)?.id ?? "";
   agencyB = agencies?.find((row) => row.key === `${prefix}-b`)?.id ?? "";
+  await giveCleaners(agencyA, 3);
+  await giveCleaners(agencyB, 3);
   await admin.from("agency_areas").insert([
     { agency_id: agencyA, area_id: area },
     { agency_id: agencyB, area_id: area },

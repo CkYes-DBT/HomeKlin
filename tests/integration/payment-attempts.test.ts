@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { giveCleaners } from "./cleaners";
 import { adminClient, createTestUser, deleteTestUsers, visitorClient, type TestUser } from "./test-project";
 
 // Paying on HomeKlin's own page (supabase/migrations/20261116090000_payment_on_our_page.sql), against
@@ -45,6 +46,7 @@ beforeAll(async () => {
   await admin.from("service_areas").insert({ id: area, name_id: "Uji Percobaan", name_en: "Test Attempts" });
   const { data: agency } = await admin.from("agencies").insert({ key: `${prefix}-a`, name: "Uji Agensi" }).select("id").single();
   await admin.from("agency_areas").insert({ agency_id: agency?.id, area_id: area });
+  await giveCleaners(agency?.id, 14);
   await admin.from("services").insert({
     id: serviceId, category: "rooms", name_id: "Uji Percobaan", name_en: "Test Attempts",
     description_id: "Layanan uji.", description_en: "A test service.", price_idr: price, duration_minutes: 60,

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { attachRecording, clipFolder, pickClip, RecordingError, recordingsBucket } from "@/lib/recordings/attach";
 import { seedCompletedJobs, uploadClips } from "../../scripts/seed.mjs";
+import { giveCleaners } from "./cleaners";
 import { adminClient, createTestUser, deleteTestUsers, testProject, visitorClient, type TestUser } from "./test-project";
 
 // Recordings (T13, supabase/migrations/20261101090000_recordings.sql, src/lib/recordings/attach.ts)
@@ -92,6 +93,7 @@ beforeAll(async () => {
   const { data: agency } = await admin.from("agencies").insert({ key: `${prefix}-a`, name: "Uji Agensi" }).select("id").single();
   agencyId = agency?.id;
   await admin.from("agency_areas").insert({ agency_id: agencyId, area_id: area });
+  await giveCleaners(agencyId, 2);
   await admin.from("services").insert({
     id: serviceId, category: "rooms", name_id: "Uji Rekaman", name_en: "Test Recording",
     description_id: "Layanan uji.", description_en: "A test service.", price_idr: price, duration_minutes: 60,

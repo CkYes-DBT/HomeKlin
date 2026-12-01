@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { giveCleaners } from "./cleaners";
 import { adminClient, createTestUser, deleteTestUsers, visitorClient, type TestUser } from "./test-project";
 
 // Recording Midtrans' verdict on an order (T11, supabase/migrations/20261028090000_payment_results.sql),
@@ -49,6 +50,7 @@ beforeAll(async () => {
   await admin.from("service_areas").insert({ id: area, name_id: "Uji Hasil", name_en: "Test Result" });
   const { data: agency } = await admin.from("agencies").insert({ key: `${prefix}-a`, name: "Uji Agensi" }).select("id").single();
   await admin.from("agency_areas").insert({ agency_id: agency?.id, area_id: area });
+  await giveCleaners(agency?.id, 14);
   await admin.from("services").insert({
     id: serviceId, category: "rooms", name_id: "Uji Hasil", name_en: "Test Result",
     description_id: "Layanan uji.", description_en: "A test service.", price_idr: price, duration_minutes: 60,

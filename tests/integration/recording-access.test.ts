@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { attachRecording, clipFolder, recordingsBucket } from "@/lib/recordings/attach";
 import { recordingLink } from "@/lib/recordings/link";
+import { giveCleaners } from "./cleaners";
 import { adminClient, createTestUser, deleteTestUsers, visitorClient, type TestUser } from "./test-project";
 
 // Who may replay a recording (T14, supabase/migrations/20261103090000_recording_access.sql and
@@ -88,6 +89,7 @@ beforeAll(async () => {
   agencyId = agency?.id;
   await admin.from("agencies").insert({ key: `${prefix}-b`, name: "Uji Agensi Lain", user_id: user("otherAgency").id });
   await admin.from("agency_areas").insert({ agency_id: agencyId, area_id: area });
+  await giveCleaners(agencyId, 2);
   await admin.from("services").insert({
     id: serviceId, category: "rooms", name_id: "Uji Akses", name_en: "Test Access",
     description_id: "Layanan uji.", description_en: "A test service.", price_idr: price, duration_minutes: 60,
