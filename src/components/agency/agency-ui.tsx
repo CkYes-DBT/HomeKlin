@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarX, CircleCheck, CircleDashed, ClockAlert, Search, UserCheck, type LucideIcon } from "lucide-react";
+import { AlarmClock, ArrowRight, CalendarX, CircleCheck, CircleDashed, ClockAlert, Search, UserCheck, type LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { initialsOf } from "@/components/auth/user-avatar";
 import { StatusPill } from "@/components/back-office/status-pill";
@@ -68,6 +68,16 @@ const jobPills: Record<Exclude<JobProgress, "inProgress">, { Icon: LucideIcon; p
   missed: { Icon: CalendarX, pill: "bg-sunken text-ink-muted" },
   completed: { Icon: CircleCheck, pill: "bg-info-surface text-info" },
 };
+
+/** "Urgent, tugaskan sebelum 11.30": a job without a cleaner in the last half hour before it fails. */
+export function UrgentPill({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-surface px-3 py-1 text-xs font-semibold text-danger">
+      <AlarmClock className="size-3.5 shrink-0" aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
 
 /** Where a job stands: a word with an icon, or the calm breathing dot for a job under way. */
 export function JobStatus({ progress, label }: { progress: JobProgress; label: string }) {

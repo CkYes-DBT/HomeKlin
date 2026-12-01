@@ -12,11 +12,12 @@ import { formatRupiah } from "@/lib/format";
 import { jobProgress, JobsError, listAgencyCleaners, listAgencyJobs, type AgencyCleaner, type AgencyJob } from "@/lib/jobs/jobs";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { incomingCounts, incomingJobs, incomingOrder, incomingTabs, matchesSearch, parseIncomingStatus, parseSearch, type IncomingStatus } from "./agency-views";
-import { CountTile, DetailArrow, FilterLinks, Initials, JobStatus, SearchField } from "./agency-ui";
+import { CountTile, DetailArrow, FilterLinks, Initials, JobStatus, UrgentPill, SearchField } from "./agency-ui";
 import { AssignCell } from "./assign-cell";
 import { AssignNotice } from "./assign-notice";
 import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { NoAgency } from "./no-agency";
+import { isUrgent, orderCutoffAt } from "@/lib/jobs/order-cutoff";
 import { panel } from "./styles";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -162,6 +163,7 @@ export async function IncomingContent({ searchParams }: { searchParams: Promise<
               <tbody>
                 {rows.map((job) => {
                   const progress = jobProgress(job, now);
+                  const urgent = isUrgent(job, now) ? <UrgentPill label={t("urgent", { time: labels.time(orderCutoffAt(job.startsAt)) })} /> : null;
                   const service = serviceName(job.serviceId) ?? t("serviceFallback");
                   const detail = { pathname: "/agency/orders/job", query: { order: job.id } };
                   const where = `${job.orderCode}, ${areaName(job.areaId)}`;
@@ -187,6 +189,7 @@ export async function IncomingContent({ searchParams }: { searchParams: Promise<
                         <span className="mt-3 flex flex-col items-start gap-2 md:hidden">
                           <span className="text-ink tabular-nums">{t("whenValue", { day, window: labels.window(job) })}</span>
                           <JobStatus progress={progress} label={t(`status.${progress}`)} />
+                          {urgent}
                           {cleaner}
                           <span className="text-ink tabular-nums">{t("feeValue", { fee: fee(job) })}</span>
                         </span>
@@ -198,6 +201,7 @@ export async function IncomingContent({ searchParams }: { searchParams: Promise<
                       <td className={`${cell} hidden md:table-cell`}>
                         <span className="flex flex-col items-start gap-2">
                           <JobStatus progress={progress} label={t(`status.${progress}`)} />
+                          {urgent}
                           <span className="lg:hidden">{cleaner}</span>
                         </span>
                       </td>

@@ -25,6 +25,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { chartBuckets } from "@/components/owner/numbers";
 import { dailySeries, formatAgencyDate, incomingCounts, parseDays, type DailyFee } from "./agency-views";
 import { FilterLinks, Panel } from "./agency-ui";
+import { isUrgent } from "@/lib/jobs/order-cutoff";
 import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { NoAgency } from "./no-agency";
 import { jakartaToday } from "./schedule-time";
@@ -53,6 +54,8 @@ export async function SummaryRange({ searchParams }: { searchParams: Promise<Sea
 type SummaryData = {
   /** Jobs waiting for a cleaner (not those whose time has passed); 0 when the jobs could not be read. */
   waiting: number;
+  /** Those of them that fail within half an hour (order-cutoff.ts). */
+  urgent: number;
   summary: AgencySummary;
   daily: AgencyFeesDailyRow[];
   byCleaner: { id: string; name: string; feeIdr: number; sharePercent: number }[];
@@ -95,7 +98,7 @@ export async function SummaryContent({ searchParams }: { searchParams: Promise<S
   return (
     <>
       <AutoRefresh />
-      {data.waiting > 0 ? <WaitingNotice count={data.waiting} /> : null}
+      {data.waiting > 0 ? <WaitingNotice count={data.waiting} urgent={data.urgent} /> : null}
       <ul aria-label={t("statsLabel", { days })} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,--spacing(50)),1fr))] gap-4">
         <StatTile label={t("stats.total")} value={money(summary.totalFeeIdr)} hint={t("stats.totalHint", { days })} />
         <StatTile label={t("stats.jobs")} value={String(summary.jobsCount)} hint={t("stats.jobsHint")} />
@@ -118,13 +121,15 @@ export async function SummaryContent({ searchParams }: { searchParams: Promise<S
 
 // The jobs waiting for a cleaner, as "Pekerjaan masuk" counts them. Best effort: the summary is about money, so
 // when the jobs cannot be read the page still shows and the notice simply does not.
-async function waitingJobs(client: Awaited<ReturnType<typeof createSupabaseServerClient>>): Promise<number> {
+async function waitingJobs(client: Awaited<ReturnType<typeof createSupabaseServerClient>>): Promise<{ waiting: number; urgent: number }> {
   try {
-    return incomingCounts(await listAgencyJobs(client), new Date()).unassigned;
+    const jobs = await listAgencyJobs(client);
+    const now = new Date();
+    return { waiting: incomingCounts(jobs, now).unassigned, urgent: jobs.filter((job) => isUrgent(job, now)).length };
   } catch (error) {
     if (!(error instanceof JobsError)) throw error;
     console.error(error);
-    return 0;
+    return { waiting: 0, urgent: 0 };
   }
 }
 
@@ -139,7 +144,7 @@ async function readSummary(client: Awaited<ReturnType<typeof createSupabaseServe
     waitingJobs(client),
   ]);
   return {
-    waiting,
+    ...waiting,
     summary,
     daily,
     byCleaner: byCleaner.map((row) => ({ id: row.cleanerId, name: row.fullName, feeIdr: row.feeIdr, sharePercent: row.sharePercent })),
@@ -156,7 +161,7 @@ async function readSummary(client: Awaited<ReturnType<typeof createSupabaseServe
 
 // What needs the agency first: jobs with no cleaner yet, with the way to the list that assigns one. The
 // words and the icon carry it, never colour alone.
-async function WaitingNotice({ count }: { count: number }) {
+async function WaitingNotice({ count, urgent }: { count: number; urgent: number }) {
   const t = await getTranslations("AgencySummaryPage.waiting");
   return (
     <div
@@ -168,6 +173,7 @@ async function WaitingNotice({ count }: { count: number }) {
         <ClipboardList className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span>
           <span className="font-semibold">{t("title", { count })}.</span> {t("body")}
+          {urgent > 0 ? <span className="mt-1 block font-semibold text-danger">{t("urgent", { count: urgent })}</span> : null}
         </span>
       </p>
       <Link

@@ -16,7 +16,8 @@ import { jobProgress, JobsError, listAgencyCleaners, listAgencyJobs, type Agency
 import { listLiveStreams, StreamError, type LiveStream } from "@/lib/stream/streams";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatAgencyDate } from "./agency-views";
-import { Initials, JobStatus, Panel } from "./agency-ui";
+import { Initials, JobStatus, Panel, UrgentPill } from "./agency-ui";
+import { isUrgent, orderCutoffAt } from "@/lib/jobs/order-cutoff";
 import { AssignCleaner } from "./assign-cleaner";
 import { LiveStatus } from "./live-status";
 import { SignedVideo } from "./live-tile";
@@ -51,7 +52,7 @@ type Read = { job: AgencyJob | null; cleaners: AgencyCleaner[]; stream: LiveStre
 // exist. The video link is made on the server only after the database said this agency may watch
 // (SignedVideo, Replay). Everything is read with the agency's own session.
 export async function JobDetail({ searchParams, from }: { searchParams: Promise<SearchParams>; from: DetailFrom }) {
-  const [t, locale, params] = await Promise.all([getTranslations("AgencyJobPage"), getLocale(), searchParams]);
+  const [t, tOrders, locale, params] = await Promise.all([getTranslations("AgencyJobPage"), getTranslations("AgencyOrdersPage"), getLocale(), searchParams]);
   const requested = typeof params.order === "string" && uuidPattern.test(params.order) ? params.order.toLowerCase() : null;
 
   const backLink = (href: ComponentProps<typeof Link>["href"] = backHref[from]) => (
@@ -173,7 +174,10 @@ export async function JobDetail({ searchParams, from }: { searchParams: Promise<
                 {t("missedCleaner")}
               </p>
             ) : !job.checkedInAt && !job.completedAt ? (
-              <AssignCleaner orderId={job.id} orderCode={job.orderCode} cleaners={choices} cleanerId={job.cleanerId} />
+              <>
+                {isUrgent(job, new Date()) ? <UrgentPill label={tOrders("urgent", { time: labels.time(orderCutoffAt(job.startsAt)) })} /> : null}
+                <AssignCleaner orderId={job.id} orderCode={job.orderCode} cleaners={choices} cleanerId={job.cleanerId} />
+              </>
             ) : null}
           </Panel>
           <Panel id="steps-title" title={t("stepsTitle")}>
