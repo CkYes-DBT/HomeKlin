@@ -92,6 +92,10 @@ test("live cards show the order number, the status chip, the job and Buka", asyn
     await expect(card.locator("video")).toHaveCount(1);
   }
 
+  // A weak signal looks weak; a good one does not (2026-12-01).
+  await expect(feed(page, data.live.weak.id).locator("video")).toHaveAttribute("data-weak", /./);
+  await expect(feed(page, data.live.active.id).locator("video")).not.toHaveAttribute("data-weak", /./);
+
   // With a picture to enlarge, "Buka" is the full-screen button, and the card has no link of that name.
   for (const job of [data.live.active, data.live.weak]) {
     const card = grid(page).locator(`[data-feed="${job.id}"]`);

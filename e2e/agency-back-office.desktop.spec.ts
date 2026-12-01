@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { attachRecording, recordingsBucket } from "../src/lib/recordings/attach";
 import { adminClient, testProject, visitorClient } from "../tests/integration/test-project";
 import { createJobWorld, jobArea, jobService, sessionOf, type JobWorld } from "./job-test-data";
+import { makeTestVideo, serveTestVideo } from "./monitor-test-data";
 import { standInClip } from "./recording-test-data";
 import type { StorageState } from "./setup/auth-state";
 
@@ -664,7 +665,8 @@ test.describe("the agency", () => {
     await expect(page.getByRole("region", { name: "Imbalan mingguan" }).locator("[data-day]")).toHaveCount(13);
   });
 
-  test("watches its own cleaner's live stream, whose status follows the cleaner's", async ({ page }) => {
+  test("watches its own cleaner's live stream, whose status follows the cleaner's", async ({ page, browser }) => {
+    await serveTestVideo(page, await makeTestVideo(browser));
     await page.goto("/agency/recordings");
     const tiles = page.getByRole("region", { name: "Sedang siaran" }).getByRole("article");
     await expect(tiles).toHaveCount(1); // not the other agency's
@@ -676,6 +678,8 @@ test.describe("the agency", () => {
 
     await adminClient().from("stream_sessions").update({ status: "weak" }).eq("order_id", jobs.live);
     await expect(tile).toContainText("Sinyal lemah", { timeout: 25_000 });
+    await expect(tile.locator("video")).toHaveAttribute("data-weak", /./);
+    await expect(tile.getByTestId("weak-loading")).toBeVisible();
   });
 
   test("replays its own recording; a deleted one and a job without one say so", async ({ page, request }) => {

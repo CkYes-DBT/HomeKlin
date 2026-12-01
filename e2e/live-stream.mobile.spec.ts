@@ -2,6 +2,7 @@ import { expect, request as apiRequest, test, type Browser, type Page } from "@p
 import { adminClient, createTestUser, deleteTestUsers, testProject, type TestUser } from "../tests/integration/test-project";
 import { agencyMarks } from "./booking-test-data";
 import { createJobWorld, jakartaClock, seededAgencyId, sessionOf, type JobWorld } from "./job-test-data";
+import { makeTestVideo, serveTestVideo } from "./monitor-test-data";
 import { standInClip } from "./recording-test-data";
 import type { StorageState } from "./setup/auth-state";
 
@@ -132,6 +133,8 @@ test("the cleaner starts the stream and its state shows in words", async ({ brow
 
 test("the customer watches their own job, and the polled state changes when the cleaner's signal drops", async ({ browser, baseURL }) => {
   const customer = await pageAs(browser, baseURL, "customer");
+  // A clip that plays, so the weak signal's blur and loading show on a moving picture.
+  await serveTestVideo(customer, await makeTestVideo(browser));
   await customer.goto(`/orders?order=${job.id}`);
   await settle(customer);
   const section = live(customer);
@@ -154,7 +157,18 @@ test("the customer watches their own job, and the polled state changes when the 
   await settle(cleaner);
   await cardOf(cleaner).getByRole("button", { name: "Sinyal lemah" }).click();
   await expect(cardOf(cleaner).getByRole("status").filter({ hasText: "Sinyal lemah" })).toBeVisible({ timeout: 15_000 });
+  await expect(video).not.toHaveAttribute("data-weak", /./);
   await expect(section.getByText("Sinyal petugas sedang lemah")).toBeVisible(polled);
+  // The picture looks like it: blurred, and now and then held while it loads, without pausing the player.
+  await expect(video).toHaveAttribute("data-weak", /./);
+  await expect(video).toHaveCSS("filter", /blur\(/);
+  await expect(section.getByTestId("weak-loading")).toBeVisible();
+  expect(await video.evaluate((element: HTMLVideoElement) => element.playbackRate)).toBe(0);
+  await section.scrollIntoViewIfNeeded();
+  await section.screenshot({ path: test.info().outputPath("weak-loading.png") });
+  await expect(section.getByTestId("weak-loading")).toHaveCount(0);
+  expect(await video.evaluate((element: HTMLVideoElement) => element.playbackRate)).toBe(1);
+  await section.screenshot({ path: test.info().outputPath("weak-blur.png") });
   await expect(section.getByRole("status").filter({ hasText: "Sinyal lemah" })).toBeVisible();
 
   await cardOf(cleaner).getByRole("button", { name: "Terputus" }).click();
@@ -163,6 +177,8 @@ test("the customer watches their own job, and the polled state changes when the 
   await cardOf(cleaner).getByRole("button", { name: "Sambungkan ulang siaran" }).click();
   await expect(section.getByRole("status").filter({ hasText: "Aktif" })).toBeVisible(polled);
   await expect(section.getByText("Siaran terputus, menyambung kembali…")).toHaveCount(0);
+  await expect(video).not.toHaveAttribute("data-weak", /./);
+  await expect(video).toHaveCSS("filter", "none");
 
   // The dedicated address shows the same stream.
   await customer.goto(`/orders/live?order=${job.id}`);
